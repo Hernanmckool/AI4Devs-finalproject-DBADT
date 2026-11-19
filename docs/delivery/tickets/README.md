@@ -94,3 +94,40 @@ Inventario para la planificación futura. **No se generan tickets.** Antes de cr
 | Harness, OpenSpec y CI | Proceso | Adopción pendiente ([`sdd-harness.md`](../../ai/sdd-harness.md#10-decisiones-pendientes)) |
 
 La carga y el mantenimiento del contenido del catálogo (PQ-06 en [`prd.md`](../../product/prd.md#104-preguntas-abiertas)) no tienen ninguna funcionalidad aprobada. No se incluye en el inventario hasta que el producto lo decida.
+
+## 7. MVP final: historias imprescindibles y estado tras la Entrega 2
+
+> **Actualización 2026-11-19 (cierre de la Entrega 2).** En el repositorio no hay ninguna devolución escrita de la academia sobre la Entrega 1. Esta sección parte de las observaciones internas ya registradas: OBS-01 a OBS-08 de [`validation-report.md`](../../user-stories/validation-report.md#5-observaciones-pendientes-de-aprobación), las brechas del §5 y el inventario del §6. Se reutilizan los IDs existentes; no se crean historias nuevas.
+
+### 7.1. Historias imprescindibles del MVP final
+
+Se proponen como imprescindibles las **3 historias ya aprobadas**. Juntas cubren el ciclo mínimo del producto: el visitante descubre, el visitante solicita y la agencia resuelve. Las demás capacidades (F02 catálogo completo de alojamientos, F03 tours, F06 mapa y F07 planificador) siguen definidas, pero su prioridad para el MVP final depende de una decisión humana (C6). No se declaran fuera del producto.
+
+| Historia | Por qué es imprescindible | Estado tras la Entrega 2 |
+|---|---|---|
+| [HU-001](../../user-stories/HU001.md) — Exploración de atractivos | Es la propuesta de valor principal (descubrir Barquisimeto) | **No implementada** |
+| [HU-002](../../user-stories/HU002.md) — Solicitud de reserva | Convierte el interés del visitante en una solicitud gestionable | **Implementada para alojamientos** ([SPEC-E2-01](../../specs/entrega-2-solicitud-alojamiento.md)); el formulario de tours en la UI está pendiente |
+| [HU-003](../../user-stories/HU003.md) — Gestión de solicitudes | Sin ella las solicitudes `PENDING` nunca se resuelven | **No implementada**; no tiene ticket (OBS-02) |
+
+### 7.2. Historias → tickets accionables
+
+Los tickets marcados como **pendiente** no existen todavía: se registran aquí para planificarlos y no se les asigna número hasta que se aprueben (los PEND-xx son etiquetas provisionales de esta tabla).
+
+| Historia | Ticket | Capa | Estado | Lo que queda para la entrega final |
+|---|---|---|---|---|
+| HU-002 | [TICKET-002](TICKET-002.md) — `POST /booking-requests` | Backend | **Implementado** (alojamiento y tour), con pruebas unitarias y de integración | Rate limiting (C5); reglas A12 (fechas pasadas, capacidad máxima, duplicados); revisión adversarial; `govulncheck` |
+| HU-002 | [TICKET-003](TICKET-003.md) — Modelo de datos | Base de datos | **Parcial**: 3 de 15 tablas (`accommodations`, `tours`, `booking_requests`), D-E2-05 | Las 12 tablas restantes, IX-01 a IX-14 y A6/A19/A20 |
+| HU-002 | PEND-01 — Formulario de solicitud y confirmación (inventario §6) | Frontend | **Implementado para alojamientos** en la Entrega 2 (SPEC-E2-01), sin ticket propio | Formalizar el ticket; añadir el formulario de tours; pruebas Vitest/RTL |
+| HU-002 | `GET /accommodations` (D-E2-01, aprobada) | Backend | **Implementado** e incorporado a `openapi.yaml` | Sustituir o ampliar con el catálogo F02 cuando se defina (A10) |
+| HU-001 | [TICKET-001](TICKET-001.md) — Catálogo de atractivos | Frontend | No implementado | Todo el ticket; antes hay que decidir A16 |
+| HU-001 | PEND-02 — `GET /api/v1/attractions` | Backend | **Pendiente, sin ticket** (brecha del §5) | Crear el ticket; implementar el endpoint ya contratado |
+| HU-001 | [TICKET-003](TICKET-003.md) — tablas de atractivos y categorías | Base de datos | No implementado | Incluido en lo pendiente de TICKET-003 |
+| HU-003 | PEND-03 — `PATCH /booking-requests/{id}/status` | Backend | **Pendiente, sin ticket** (OBS-02) | Crear el ticket; transición atómica `PENDING → CONFIRMED/REJECTED` y `409` |
+| HU-003 | PEND-04 — Consulta y filtrado administrativo | Backend + contrato | **Pendiente, sin contrato** (OBS-01, A1) | Definir el contrato antes de crear el ticket |
+| HU-003 | PEND-05 — Área administrativa (bandeja, detalle, resolución) | Frontend | **Pendiente, sin ticket** | Depende de PEND-03, PEND-04 y PEND-06 |
+| HU-003 | PEND-06 — Autenticación `ADMIN` | Transversal | **Pendiente**: el mecanismo no está decidido (ADR-P01, A5) | Decisión humana del mecanismo; luego el ticket |
+
+### 7.3. Qué funciona en la Entrega 2 y qué queda para la final
+
+- **Funciona (verificado en local; ver README §2.6):** listar los alojamientos activos, elegir uno, enviar la solicitud desde Next.js, validarla en la API Go/Chi y guardarla en PostgreSQL como `PENDING`. La pantalla de confirmación muestra la referencia de la fila guardada.
+- **Queda para la entrega final:** HU-001 completa, HU-003 completa con autenticación, el formulario de tours, las 12 tablas restantes, las reglas A12, el rate limiting, CI, la cobertura y el despliegue en Coolify. Antes hacen falta decisiones humanas: priorización (C6), A1, A5, A12 y A16.

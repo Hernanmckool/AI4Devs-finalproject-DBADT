@@ -1,0 +1,19 @@
+# Secretos y configuración local
+.env
+.env.local
+frontend/.env*.local
+
+# Node / Next.js
+node_modules/
+frontend/.next/
+frontend/next-env.d.ts
+# Generado automáticamente por `next dev` (Next.js 16); no es parte del harness del proyecto
+frontend/AGENTS.md
+*.tsbuildinfo
+
+# Playwright
+tests/e2e/test-results/
+tests/e2e/playwright-report/
+
+# Go
+backend/bin/

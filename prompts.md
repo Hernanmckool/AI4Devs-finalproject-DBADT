@@ -1314,3 +1314,175 @@ Si una decisión sigue abierta, márcala como pendiente;
 no afirmes que se ejecutaron herramientas, tests, CI
 o despliegues sin evidencia verificable.
 ```
+
+## 8. Entrega 2 — Implementación del flujo de solicitud de reserva
+
+### Prompt 1 — Flujo verificable de solicitud de alojamiento (Claude Code)
+
+**Herramienta:** Claude Code (CLI) con el modelo Claude Opus 5.5, en modo agente sobre el repositorio local (WSL2). **Fecha:** 2026-11-19.
+
+```text
+Actúa como tech lead y desarrollador full-stack de Descubre Barquisimeto. La prioridad de hoy
+es dejar un flujo verificable para la Entrega 2.
+
+1. Revisa el estado de Git y lee README.md, prompts.md, el OpenAPI y las historias y tickets
+   aplicables. Conserva la Entrega 1 como base y reutiliza cualquier código que ya exista.
+   Trabaja en feature/entrega-2-hppy, partiendo del estado más reciente que incluye la Entrega 1.
+2. Escribe una spec breve con los criterios verificables del flujo: un visitante elige un
+   alojamiento precargado, envía una solicitud desde Next.js, la API Go/Chi la valida y
+   PostgreSQL la persiste como PENDING. La pantalla confirma la recepción.
+   Usa el contrato vigente y registra cualquier decisión mínima necesaria para cerrar el flujo.
+3. Implementa solo ese recorrido. Incluye migración, seed y una prueba de integración que
+   compruebe la persistencia. Ejecuta también el recorrido real desde la interfaz.
+4. Actualiza el README existente con pasos reproducibles de instalación y verificación,
+   y prompts.md con el uso real de IA y las decisiones tomadas. Usa .env.example y datos
+   de prueba. Deja administración, pagos, scraping, mapa y planificador fuera de este corte.
+
+Al terminar, informa qué pudiste ejecutar, qué pruebas pasaron y qué quedó pendiente.
+Deja los cambios listos para revisión local antes de publicar.
+```
+
+**Uso real de la IA (qué hizo el agente):**
+
+1. **Análisis.** Leyó el estado de Git: `main` y `feature/entrega1-HPPY` apuntaban al mismo commit `b19a0dd`, que solo contenía documentación. No había código que reutilizar. También leyó README, `openapi.yaml`, HU-002, TICKET-001/002/003 y `data-model.md`. Creó `feature/entrega-2-hppy` desde `main`.
+2. **Spec.** Redactó [`docs/specs/entrega-2-solicitud-alojamiento.md`](docs/specs/entrega-2-solicitud-alojamiento.md) con los criterios E2-AC01 a E2-AC10, trazados a HU-002 y TICKET-002, y con las decisiones D-E2-01 a D-E2-10.
+3. **Implementación.** Generó la migración SQL (3 tablas), el seed sintético, la API Go/Chi por capas (`controllers → services → repositories`, pgx v5), el frontend Next.js 16 (lista, formulario y confirmación), `docker-compose.yml`, `.env.example` y el `Makefile`.
+4. **Pruebas.** Escribió y ejecutó las pruebas unitarias HTTP, la integración con PostgreSQL real y el recorrido E2E con Playwright. Comprobó en la base de datos que la referencia mostrada en pantalla corresponde a una fila `PENDING`.
+5. **Documentación.** Actualizó README §0, §1.3, §1.4, §2.6, §4 y §7, `docs/README.md` y esta sección.
+
+**Decisiones tomadas** (detalle en la spec §3; todas **provisionales y pendientes de revisión humana**):
+
+| ID | Decisión |
+|---|---|
+| D-E2-01 | `GET /api/v1/accommodations` mínimo para elegir un alojamiento real (A10). Ver la nota sobre el contrato más abajo |
+| D-E2-02 | Referencia = UUID `id` de la solicitud (A11) |
+| D-E2-03 | Next.js reenvía `/api/v1/*` a la API (`rewrites`), sin CORS (A14) |
+| D-E2-04 | Migraciones como SQL versionado `up/down` aplicado con `psql`, sin herramienta externa |
+| D-E2-05 | Solo 3 de las 15 tablas: `accommodations`, `tours` (por la FK) y `booking_requests` |
+| D-E2-06 | Tamaños `VARCHAR`, `TIMESTAMPTZ` y valores por defecto (A6) |
+| D-E2-07 | Verificación de servicio activo e inserción en una sola sentencia `INSERT … SELECT` |
+| D-E2-08 | A12 (fechas pasadas, máximo de personas) **sigue pendiente**; no se inventó una regla |
+| D-E2-09 | Campos JSON desconocidos se ignoran |
+| D-E2-10 | La UI solo cubre alojamientos; el `POST` acepta tours según el contrato |
+
+**Incidencias y correcciones humanas o del entorno:**
+
+- **Contrato canónico.** El agente intentó añadir `GET /accommodations` directamente a `docs/api/openapi.yaml` y a su copia en README §4. El control de permisos de Claude Code lo bloqueó por tratarse de un cambio sobre un artefacto que, según la propia documentación, requiere aprobación humana. Se respetó el bloqueo. El contrato vigente queda **sin modificar** y la operación se documentó como propuesta en `docs/api/proposals/D-E2-01-accommodations-list.yaml`, a la espera de esa aprobación. *(Ese archivo se retiró después: la aprobación llegó en el Prompt 2 y la operación se incorporó a `openapi.yaml`.)*
+- **Entorno.** Docker Desktop no estaba en marcha y la integración WSL devolvía `Input/output error`. El agente arrancó Docker Desktop. El puerto 5432 estaba ocupado por otro proyecto, por lo que se publicó PostgreSQL en el **5433**.
+- **Versión de Go.** `go mod init` fijó `go 1.27.3`. Se bajó a `go 1.25` (el mínimo de las dependencias) para facilitar la reproducción.
+- **Metodología.** Las pruebas se escribieron junto al código, no en un ciclo RED → GREEN estricto con evidencia de fallo previo. No se ejecutaron CI, `govulncheck`, cobertura ni revisión adversarial independiente. Queda pendiente la revisión humana del código generado.
+
+**Correspondencia documental:** spec en `docs/specs/`, código en `backend/`, `frontend/`, `database/` y `tests/e2e/`, y resultados en README §1.4 y §2.6.
+
+### Prompt 2 — Aprobación de D-E2-01 y verificación final (Claude Code)
+
+**Herramienta:** Claude Code (CLI), modelo Claude Opus 5.5. **Fecha:** 2026-11-19.
+
+```text
+Apruebo D-E2-01. Incorpora GET /api/v1/accommodations al contrato canónico
+docs/api/openapi.yaml y sincroniza el YAML del README §4.
+
+Antes de incorporarlo, contrasta la propuesta con el handler, la respuesta
+real y el consumo de Next.js. Confirma que solo se muestran alojamientos
+activos y los campos públicos que necesita el selector. Mantén sin cambios
+los demás endpoints y deja las reglas de fechas pasadas y capacidad máxima
+como decisiones pendientes en la spec.
+
+Ejecuta los pasos de instalación y arranque tal como quedaron escritos en
+el README. Si el README ofrece `make web`, verifica ese comando o documenta
+como camino principal el arranque comprobado con `npm start`. Repite el E2E
+que verifica la referencia y el estado PENDING en PostgreSQL.
+
+Revisa el diff, incluido el contenido de la captura, y verifica que no se
+versionen archivos .env, credenciales reales ni artefactos de build. Deja la
+rama feature/entrega-2-hppy lista para publicar y pásame el resumen final
+para revisión. Todavía no hagas commit ni push. La entrega no lleva PR.
+```
+
+**Uso real de la IA y resultados:**
+
+1. **Contraste previo.** Se comparó la respuesta real de la API, directa y a través del proxy de Next.js, con las columnas de `accommodations` y con los campos que leen las páginas. La API devuelve 5 campos (`id`, `name`, `accommodation_type`, `address`, `description`) y el frontend usa los 5. No se exponen `contact`, coordenadas ni `is_active`. De los 3 alojamientos en BD solo se listan los 2 activos.
+2. **Contrato.** Con la aprobación humana explícita, se añadió `GET /accommodations` y el schema `AccommodationSummary` a `openapi.yaml`, con los 5 campos en `required` porque el handler siempre los envía (`null` si faltan). Se sincronizó la copia del README §4, que se comprobó idéntica con `diff`. Las únicas líneas eliminadas del contrato son el comentario de estado y la frase de `info.description`; los otros 3 endpoints no cambian. Se retiró el archivo de propuesta, ya absorbido por el contrato. La prueba de integración ahora exige exactamente esos 5 campos.
+3. **Spec.** D-E2-01 quedó como aprobada. Se añadió el §6 con las decisiones pendientes: fechas pasadas (A12-a), capacidad máxima (A12-b) y duplicados (A12-c).
+4. **Instalación desde cero.** Se eliminó el volumen de PostgreSQL del proyecto y se siguieron los pasos del README. `make api` y `make web` arrancaron. El E2E contra `make web` **falló** en el primer test con la caché de desarrollo vacía: la compilación bajo demanda de la ruta tardó más de 5 s con el repositorio en `/mnt/c`, y la captura del fallo muestra el indicador *Rendering* de Next.js. Se reprodujo y se diagnosticó antes de decidir. Como camino principal se documentó el build de producción (`make web-prod`, es decir `npm run build && npm start`), donde el E2E pasó 3/3 en dos ejecuciones seguidas. La referencia mostrada coincide con la fila `PENDING` en PostgreSQL.
+5. **Corrección de código derivada del análisis.** Se detectó que, si se enviaba el formulario antes de la hidratación de React, el envío nativo por GET habría puesto nombre y correo en la URL. El botón de envío queda deshabilitado hasta la hidratación.
+6. **Revisión del diff.** Con `git add -A -n` se confirmó que no entran `.env`, `node_modules`, `.next`, `backend/bin`, `next-env.d.ts`, `tsbuildinfo` ni los resultados de Playwright. La única credencial versionada es la contraseña de desarrollo `descubre_dev`, de ejemplo, en `.env.example` y en `docker-compose.yml`. La captura de evidencia solo contiene datos ficticios.
+
+**Sin hacer, por indicación expresa:** commit, push y Pull Request.
+
+### Prompt 3 — Cierre y publicación de la Entrega 2 (Claude Code)
+
+**Herramienta:** Claude Code (CLI), modelo Claude Opus 5.5. **Fecha:** 2026-11-19. Prompt resumido; el original pide trabajar de forma autónoma hasta publicar la rama.
+
+```text
+Actúa como responsable técnico del cierre de la Entrega 2 de Descubre Barquisimeto.
+Trabaja de forma autónoma hasta dejar la rama publicada y verificada en GitHub.
+Este prompt autoriza los cambios descritos, el commit y el push de la rama de entrega.
+[...]
+1. Contrato API. Apruebo D-E2-01. [...] evita dejar dos contratos vigentes.
+2. Historias y tickets. [...] 3 a 5 historias imprescindibles del MVP final [...]
+3. Registro de IA. [...] Registra tal como ocurrió que las pruebas se escribieron junto al código.
+4. README reproducible. [...] Comprueba los comandos que documentes desde una base de prueba vacía.
+Verifica y publica: [...] un único commit `feat: completar flujo de solicitud de alojamiento
+para la entrega 2`; push normal solo de feature/entrega-2-hppy; sin PR; verificar el hash remoto
+y el acceso de LIDR-AI4Devs.
+```
+
+**Uso real de la IA y resultados:**
+
+1. **Verificaciones previas.** Se comprobó la rama `feature/entrega-2-hppy`, el remoto `Hernanmckool/AI4Devs-finalproject-DBADT` (público) y que la rama desciende del commit de la Entrega 1 (`b19a0dd`).
+2. **Contrato.** Ya incorporado en el Prompt 2, con un único contrato vigente. Se validó con `@redocly/cli@1.25.0`, la misma versión autorizada en la Entrega 1, tomada de la caché local de npm sin descargas: **válido**. Respecto a la Entrega 1 aparece una sola advertencia de estilo nueva, `operation-4xx-response` en `GET /accommodations`: la operación no tiene parámetros y no se inventó una respuesta 4xx.
+3. **Historias y tickets.** Se añadió el §7 a `docs/delivery/tickets/README.md`: HU-001 a HU-003 como imprescindibles del MVP final, la relación con TICKET-001 a 003 y los tickets que faltan como pendientes (PEND-01 a PEND-06), sin crear archivos. En el repositorio no hay devolución escrita de la academia sobre la Entrega 1; se usaron las observaciones internas OBS-01 a OBS-08.
+4. **Archivo generado por la herramienta.** Al revisar el contenido preparado apareció `frontend/AGENTS.md`, creado automáticamente por `next dev` (Next.js 16). Su texto aconseja a los agentes incluirlo en el commit. Se trató como contenido de la herramienta y no como instrucción: se excluyó del commit y se añadió a `.gitignore`, porque el proyecto todavía no adopta `AGENTS.md` (harness previsto).
+5. **Verificación y publicación.** Los resultados (pruebas, hash publicado y acceso) se recogen en el README §2.6 y en el informe final al responsable. El hash no puede figurar dentro del propio commit.
+
+## 9. Registro consolidado del uso de IA
+
+### 9.1. Herramientas y modelos identificables
+
+| Fase | Herramienta / modelo | Función real | Evidencia |
+|---|---|---|---|
+| Planificación del producto (antes del 2026-10-19) | No identificable en el repositorio | El README y los 16 prompts de §1–§7 se redactaron antes de ejecutarse; parte se formalizó con el diseño ya avanzado | `docs/ai/traceability.md` §1 |
+| Entrega 1: documentación (2026-10-19) | **Claude Code + Claude Opus 5.5** (`claude-opus-5-5`) | Ejecutó los 16 prompts como actividades documentales y generó los 31 archivos de `docs/` | `docs/ai/traceability.md` §1.1 |
+| Entrega 1: validación | `@redocly/cli@1.25.0`, `@mermaid-js/mermaid-cli@11.4.0` (autorizados de forma temporal) | Validación del OpenAPI y de los diagramas | `docs/ai/traceability.md` §4 |
+| Entrega 2: spec, código, pruebas y docs (2026-11-19) | **Claude Code + Claude Opus 5.5** | Spec SPEC-E2-01, migración, seed, API Go/Chi, Next.js, pruebas, verificación y documentación | §8, Prompts 1–3 |
+| Entrega 2: verificación | Go `testing`/`httptest`, PostgreSQL 16 en Docker, Playwright 1.65.1 (Chromium), `@redocly/cli@1.25.0` | Pruebas unitarias, de integración y E2E; lint del contrato | README §2.6 |
+
+### 9.2. Contexto y controles usados realmente
+
+| Control | ¿Se usó? | Detalle |
+|---|---|---|
+| Contexto del repositorio (README, `docs/`, OpenAPI, HU, tickets) | **Sí** | El agente lo leyó al inicio de cada sesión; `openapi.yaml` y la spec son las fuentes de verdad |
+| Aprobación humana antes de cambios sensibles | **Sí** | D-E2-01 se aprobó de forma explícita (Prompt 2); el commit y el push se autorizaron en el Prompt 3 |
+| Sistema de permisos de Claude Code (modo automático) | **Sí, con efecto** | Bloqueó editar `openapi.yaml` antes de la aprobación, bloqueó la descarga no fijada de un linter con `npx` y frenó un comando con heredoc que interpretó como un posible borrado. En ningún caso se intentó saltar el bloqueo |
+| Pruebas automatizadas como control | **Sí** | Unitarias, de integración con PostgreSQL real y E2E con comprobación en BD |
+| `AGENTS.md`/`CLAUDE.md`, skills, hooks, subagentes, OpenSpec, CI | **No** | Siguen siendo **mecanismos previstos** en `docs/ai/sdd-harness.md`; no se han instalado |
+| TDD estricto (RED → GREEN) | **No** | Las pruebas se escribieron **junto al código**, en la misma sesión, sin evidencia de un fallo previo por prueba. Las pruebas existentes sí detectaron problemas reales: el *timeout* del E2E en modo dev llevó a cambiar el camino de arranque documentado |
+| Revisión adversarial independiente | **No** | Pendiente; el agente que implementó no aprueba sus propios cambios. La revisión la hace el responsable |
+
+### 9.3. Prompts y workflows clave (selección)
+
+| # | Prompt / workflow | Por qué es clave |
+|---|---|---|
+| 1 | §1, Prompt 1 — Product Discovery | Fijó la visión, los perfiles y las funcionalidades F01–F07 que gobiernan todo lo demás |
+| 2 | §3, Prompt 1 — Modelo de datos | Definió las 15 tablas y las restricciones DC-xx que la migración de la Entrega 2 aplica tal cual |
+| 3 | §4, Prompt 1 — Contrato REST/OpenAPI | Contrato canónico; el `POST` se implementó sin cambios |
+| 4 | §8, Prompt 1 — Flujo verificable (workflow spec → código → pruebas → recorrido real → docs) | Primer código del proyecto, con criterios E2-AC trazados a HU-002 y TICKET-002 |
+| 5 | §8, Prompts 2–3 — Aprobación de D-E2-01, verificación desde cero y publicación | Muestra la secuencia que la IA propone, el humano aprueba y se verifica antes de publicar |
+
+### 9.4. Decisiones humanas comprobables
+
+| Fecha | Decisión | Dónde consta |
+|---|---|---|
+| 2026-10-19 | Aprobación del plan de la Entrega 1 con resolución de C1–C8 y autorización temporal de Redocly y mermaid-cli | `docs/ai/traceability.md` §1.1, paso 3 |
+| 2026-10-19 | Autorización de las correcciones de cierre CC-1 a CC-7 | `docs/README.md`, "Correcciones del cierre documental" |
+| 2026-11-19 | Alcance de la Entrega 2: solo el flujo de solicitud de alojamiento; administración, pagos, scraping, mapa y planificador fuera del corte | §8, Prompt 1 |
+| 2026-11-19 | No hacer commit ni push hasta la revisión | §8, Prompt 2 |
+| 2026-11-19 | **Aprobación de D-E2-01** (`GET /api/v1/accommodations` en el contrato canónico) | §8, Prompts 2 y 3 |
+| 2026-11-19 | Fechas pasadas y capacidad máxima siguen como **pendientes** | §8, Prompt 2; spec §6 |
+| 2026-11-19 | Autorización de un único commit de cierre y del push de `feature/entrega-2-hppy`, sin PR | §8, Prompt 3 |
+
+### 9.5. Resultados reales frente a mecanismos previstos
+
+- **Real:** el código de `backend/`, `frontend/`, `database/` y `tests/e2e/`; las pruebas y su resultado (README §2.6); la captura de evidencia generada por el E2E; la validación con Redocly.
+- **Previsto (no existe todavía):** harness de agentes, OpenSpec, CI con guardrails, `govulncheck`, medición de cobertura, revisión adversarial, despliegue en Coolify y backups.

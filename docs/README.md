@@ -8,6 +8,8 @@ Esta carpeta contiene la documentación técnica y funcional generada el **2026-
 
 **Estado del proyecto:** primera entrega exclusivamente documental. No existe código de aplicación, pruebas, CI, OpenSpec, harness configurado ni despliegue.
 
+> **Actualización Entrega 2 (2026-11-19):** existe código para un único flujo, la solicitud de reserva de un alojamiento precargado, con pruebas unitarias, de integración y E2E ejecutadas en local. Ver [`specs/entrega-2-solicitud-alojamiento.md`](specs/entrega-2-solicitud-alojamiento.md) y README §1.4 y §2.6. Para ese flujo, la etiqueta **Implementado / Verificado** se usa con la evidencia citada allí. El resto del producto mantiene los estados de esta carpeta. CI, OpenSpec y el despliegue siguen sin existir.
+
 ## Convenciones de estado
 
 Criterio de estado documental aplicado en el README y en `docs/`. Esta tabla es su referencia vigente:

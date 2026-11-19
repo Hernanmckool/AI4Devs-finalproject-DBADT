@@ -5,14 +5,18 @@ openapi: 3.0.3
 # se edita este archivo y se sincroniza la copia del README.
 # Origen: prompts.md §4, Prompt 1 — Diseño y documentación del contrato REST API.
 # Diferencias respecto del contrato inicial del README: docs/api/api-reference.md §7.
-# Estado: contrato propuesto de tres operaciones; endpoints no implementados ni desplegados.
+# Estado: contrato de cuatro operaciones. GET /accommodations se incorporó en la
+# Entrega 2 (decisión D-E2-01, aprobada; docs/specs/entrega-2-solicitud-alojamiento.md).
+# Implementados en backend/: GET /accommodations y POST /booking-requests.
+# Sin implementar: GET /attractions y PATCH /booking-requests/{id}/status. Nada desplegado.
 
 info:
   title: Descubre Barquisimeto API
   version: 1.0.0
   description: >
     API REST para catálogo turístico y gestión de reservas.
-    Documenta exclusivamente las tres operaciones aprobadas para la entrega 1.
+    Documenta las tres operaciones aprobadas en la entrega 1 y la consulta
+    mínima de alojamientos activos aprobada en la entrega 2 (D-E2-01).
     No incluye pagos ni disponibilidad en tiempo real.
 
 servers:
@@ -74,6 +78,22 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AttractionImage"
+
+    AccommodationSummary:
+      type: object
+      description: >
+        Vista pública mínima de un alojamiento activo, suficiente para que el
+        visitante lo elija antes de solicitar una reserva (D-E2-01). No expone
+        contacto, coordenadas, imágenes, servicios ni el indicador is_active.
+      required: [id, name, accommodation_type, address, description]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        accommodation_type:
+          type: string
+          enum: [HOTEL, POSADA, APARTAMENTO, CASA_VACACIONAL, OTRO]
+        address: { type: string, nullable: true }
+        description: { type: string, nullable: true }
 
     BookingRequestBase:
       type: object
@@ -263,6 +283,46 @@ paths:
                 message: "Los parámetros de consulta no son válidos."
                 details:
                   limit: "Debe estar entre 1 y 100."
+        "500":
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: INTERNAL_ERROR
+                message: "Ocurrió un error inesperado. Inténtalo más tarde."
+
+  /accommodations:
+    get:
+      tags: [Accommodations]
+      summary: Consultar alojamientos activos
+      description: >
+        Devuelve únicamente los alojamientos activos, que son los que admiten
+        solicitudes nuevas, ordenados por nombre. Sin paginación ni filtros.
+        Operación mínima para iniciar una solicitud de HU-002 (D-E2-01); el
+        catálogo F02 completo sigue pendiente (A10). No requiere autenticación.
+      security: []
+      responses:
+        "200":
+          description: Alojamientos activos (lista vacía si no hay ninguno)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AccommodationSummary"
+              example:
+                data:
+                  - id: "8f7a2e41-1c99-4fd0-9b2c-87d9b10a6e13"
+                    name: "Hotel Crepúsculo Demo"
+                    accommodation_type: HOTEL
+                    address: "Av. de Prueba 123, Barquisimeto"
+                    description: "Hotel ficticio de prueba cercano al centro."
         "500":
           description: Error interno del servidor
           content:

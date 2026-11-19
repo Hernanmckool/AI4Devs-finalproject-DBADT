@@ -1,7 +1,7 @@
 # TICKET-002 — Implementación de solicitudes de reserva
 
 > **Prompt de origen:** §6, Prompt 1, en [`prompts.md`](../../../prompts.md). **Fuente:** [`README.md`](../../../README.md) §6 (TICKET-002).
-> **Estado:** aprobado; **no implementado**. Ticket **representativo** de la primera entrega académica; no forma parte de un backlog completo del MVP ([alcance](README.md#6-trabajo-que-requerirá-tickets-posteriores)).
+> **Estado (Entrega 2):** **implementado** en `backend/` (alojamiento y tour), con pruebas unitarias y de integración en verde; ver [SPEC-E2-01](../../specs/entrega-2-solicitud-alojamiento.md) y [§7 del índice](README.md#7-mvp-final-historias-imprescindibles-y-estado-tras-la-entrega-2). Pendientes: rate limiting (C5), A12, `govulncheck` y revisión adversarial. *Estado en la Entrega 1: aprobado; no implementado.* Ticket **representativo** de la primera entrega académica; no forma parte de un backlog completo del MVP ([alcance](README.md#6-trabajo-que-requerirá-tickets-posteriores)).
 
 | Campo | Valor |
 |---|---|

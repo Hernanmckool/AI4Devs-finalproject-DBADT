@@ -1,0 +1,23 @@
+# Entorno local de desarrollo y pruebas (SPEC-E2-01). Solo PostgreSQL;
+# la API Go y el frontend Next.js se ejecutan en el host (ver README §1.4).
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: descubre-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-descubre}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-descubre_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-descubre}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - descubre-db-data:/var/lib/postgresql/data
+      - ./database:/database:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  descubre-db-data:

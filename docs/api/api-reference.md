@@ -3,6 +3,8 @@
 > **Prompt de origen:** §4, Prompt 1 — Diseño y documentación del contrato REST API, en [`prompts.md`](../../prompts.md).
 > **Fuente de decisiones aprobadas:** [`README.md`](../../README.md) §4; contrato en [`openapi.yaml`](openapi.yaml).
 > **Estado del documento:** contrato **propuesto** de exactamente tres operaciones. Los endpoints no están implementados ni desplegados; los ejemplos son ilustrativos.
+>
+> **Actualización Entrega 2 (2026-11-19):** el contrato canónico [`openapi.yaml`](openapi.yaml) tiene ahora una **cuarta operación**, `GET /api/v1/accommodations`, aprobada como decisión D-E2-01 ([spec](../specs/entrega-2-solicitud-alojamiento.md)). Esa operación y `POST /api/v1/booking-requests` están implementadas en local. Este documento conserva el análisis de la Entrega 1 sobre las tres operaciones originales.
 
 ## 1. Convenciones generales
 

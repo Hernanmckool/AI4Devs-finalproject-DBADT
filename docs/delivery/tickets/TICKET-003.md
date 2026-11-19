@@ -1,7 +1,7 @@
 # TICKET-003 — Implementación del modelo de datos PostgreSQL
 
 > **Prompt de origen:** §6, Prompt 1, en [`prompts.md`](../../../prompts.md). **Fuente:** [`README.md`](../../../README.md) §6 (TICKET-003) y §3.
-> **Estado:** aprobado; **no implementado**. Ticket **representativo** de la primera entrega académica; no forma parte de un backlog completo del MVP ([alcance](README.md#6-trabajo-que-requerirá-tickets-posteriores)). No existen migraciones ni esquema físico.
+> **Estado (Entrega 2):** **parcial**. La migración `000001_booking_flow` crea 3 de las 15 tablas (`accommodations`, `tours`, `booking_requests`) con DC-04, DC-05 y DC-09 a DC-13, además de un seed sintético (D-E2-04 y D-E2-05). Las 12 tablas restantes siguen pendientes. *Estado en la Entrega 1: aprobado; no implementado.* Ticket **representativo** de la primera entrega académica; no forma parte de un backlog completo del MVP ([alcance](README.md#6-trabajo-que-requerirá-tickets-posteriores)). No existen migraciones ni esquema físico.
 
 | Campo | Valor |
 |---|---|

@@ -16,7 +16,7 @@ El desarrollo está previsto con **Next.js y TypeScript** para el frontend, **Go
 
 **0.5. URL del repositorio:** https://github.com/Hernanmckool/AI4Devs-finalproject-DBADT
 
-> **Estado del proyecto:** Entrega 1 — Documentación técnica. La aplicación todavía no está implementada ni desplegada; las URL anteriores apuntan al repositorio de código.
+> **Estado del proyecto:** Entrega 2 — primer flujo ejecutable en local: un visitante elige un alojamiento precargado, envía una solicitud desde Next.js, la API Go/Chi la valida y PostgreSQL la guarda como `PENDING` ([SPEC-E2-01](docs/specs/entrega-2-solicitud-alojamiento.md)). El resto de funcionalidades sigue documentado pero no implementado, y nada está desplegado; las URL anteriores apuntan al repositorio de código. La documentación de la Entrega 1 se conserva como base.
 
 ### 0.6. Documentación del proyecto
 
@@ -33,6 +33,7 @@ Este README presenta la definición del producto, la arquitectura, el modelo de 
 | [`docs/user-stories/HU001.md`](docs/user-stories/HU001.md) | Historia HU-001; también [`HU002.md`](docs/user-stories/HU002.md), [`HU003.md`](docs/user-stories/HU003.md) y [`validation-report.md`](docs/user-stories/validation-report.md), con criterios Gherkin y validación. |
 | [`docs/delivery/tickets/README.md`](docs/delivery/tickets/README.md) | Índice de tickets; proceso previsto de Pull Requests en [`pr-process.md`](docs/delivery/pull-requests/pr-process.md). |
 | [`docs/ai/traceability.md`](docs/ai/traceability.md) | Trazabilidad entre los prompts y los documentos generados. |
+| [`docs/specs/entrega-2-solicitud-alojamiento.md`](docs/specs/entrega-2-solicitud-alojamiento.md) | **Entrega 2:** spec del flujo implementado, criterios verificables y decisiones mínimas D-E2-01 a D-E2-10. |
 
 ## 1. Descripción general del producto
 
@@ -195,19 +196,89 @@ Las siete funcionalidades anteriores constituyen el **alcance funcional definido
 
 **Accesibilidad a validar:** etiquetas y mensajes comprensibles, navegación con teclado, foco visible, contraste legible, textos alternativos de imágenes e indicaciones que no dependan exclusivamente del color. La referencia será WCAG aplicable, sin declarar conformidad ni pruebas realizadas en esta etapa.
 
-**Material visual:** los wireframes, capturas o video de la aplicación se incorporarán cuando exista interfaz implementada; no se presentan prototipos inexistentes.
+**Material visual:** captura real de la confirmación de recepción, tomada por la prueba E2E de la Entrega 2 contra API y PostgreSQL locales. La referencia mostrada es el UUID de la fila `PENDING` persistida. Los wireframes del resto de vistas siguen pendientes.
+
+![Confirmación de solicitud recibida](docs/delivery/evidence/entrega-2-confirmacion-solicitud.png)
 
 ### 1.4. Instrucciones de instalación
 
-**Estado: Pendiente de implementación.**
+**Estado (Entrega 2):** instrucciones verificadas en local (WSL2 Ubuntu + Docker Desktop) para el único flujo implementado: [SPEC-E2-01](docs/specs/entrega-2-solicitud-alojamiento.md). No hay despliegue.
 
-El proyecto utilizará las siguientes tecnologías:
+#### Requisitos previos
 
-- **Frontend:** Next.js + TypeScript.
-- **Backend:** Go (Golang) + Chi v5, con arquitectura por capas.
-- **Base de datos:** PostgreSQL.
+| Herramienta | Versión usada en la verificación |
+|---|---|
+| Docker con Compose v2 | Docker 28.5.1 |
+| Go | 1.27.3 (el mínimo declarado en `backend/go.mod` es 1.25) |
+| Node.js / npm | Node 24.18 / npm 11.16 |
+| GNU Make | 4.3 (opcional; cada objetivo del `Makefile` es un comando corto que también puede ejecutarse a mano) |
 
-Las instrucciones de instalación se documentarán durante la implementación e incluirán los requisitos previos, la instalación de dependencias, las variables de entorno, la configuración de PostgreSQL, la ejecución de migraciones y datos de prueba, el inicio del frontend y backend y la verificación de pruebas.
+PostgreSQL corre en Docker y se publica en el puerto **5433** del host, para no chocar con un PostgreSQL local en el 5432. La API usa el **8080** y el frontend el **3000**.
+
+#### 1. Configuración
+
+```bash
+git clone https://github.com/Hernanmckool/AI4Devs-finalproject-DBADT.git
+cd AI4Devs-finalproject-DBADT
+git switch feature/entrega-2-hppy
+cp .env.example .env          # credenciales solo de desarrollo; .env no se versiona
+```
+
+**Credenciales de prueba:** el flujo es público y no requiere iniciar sesión (todavía no hay usuarios ni autenticación, ADR-P01). La única credencial es la de PostgreSQL local de `.env.example`: usuario `descubre`, contraseña `descubre_dev`, base `descubre`. Es un valor de ejemplo exclusivo para desarrollo.
+
+#### 2. Base de datos: arranque, migración y datos de prueba
+
+```bash
+make db-up        # docker compose up -d --wait db  (postgres:16-alpine)
+make db-migrate   # aplica database/migrations/*.up.sql en orden
+make db-seed      # carga database/seeds/*.sql (sintéticos, idempotente)
+```
+
+El seed crea dos alojamientos activos (*Hotel Crepúsculo Demo*, *Posada Cardenalito Demo*), uno inactivo y un tour. Todos son ficticios. Para volver a empezar: `make db-reset`, que es **destructivo** porque ejecuta los `*.down.sql`.
+
+#### 3. API Go (terminal 1)
+
+```bash
+make api          # cd backend && go run ./cmd/api  (lee DATABASE_URL y API_PORT de .env)
+curl -s localhost:8080/healthz                     # {"status":"ok"}
+curl -s localhost:8080/api/v1/accommodations       # 2 alojamientos activos
+```
+
+#### 4. Frontend Next.js (terminal 2)
+
+```bash
+cd frontend && npm install && cd ..
+make web-prod     # npm run build && npm start → http://localhost:3000  (camino verificado)
+```
+
+Next.js reenvía `/api/v1/*` a `API_URL`, que por defecto es `http://localhost:8080` (D-E2-03).
+
+**Modo desarrollo (`make web`, `next dev`):** arranca y sirve el flujo, y lo comprobé de forma manual. Tiene una limitación: cada ruta se compila en su primera visita. Con el repositorio en un disco de Windows montado en WSL (`/mnt/c`), esa compilación tardó más de 5 s y el E2E falló en la primera ejecución, mientras que la siguiente pasó. Por eso el E2E y la verificación de esta entrega usan `make web-prod`.
+
+#### 5. Verificación manual del flujo
+
+1. Abre `http://localhost:3000`: aparecen los dos alojamientos activos y el inactivo no se muestra.
+2. Pulsa **Solicitar reserva** en uno de ellos y completa nombre, correo, fechas (salida posterior a entrada) y personas.
+3. Pulsa **Enviar solicitud**. La pantalla muestra **Solicitud recibida**, el número de referencia y el estado `PENDING`, y aclara que no confirma disponibilidad ni genera pago.
+4. Comprueba la persistencia:
+   ```bash
+   docker compose exec db psql -U descubre -d descubre \
+     -c "SELECT id, status, start_date, end_date, people_count FROM booking_requests ORDER BY created_at DESC LIMIT 1;"
+   ```
+   El `id` coincide con la referencia mostrada y `status = PENDING`.
+5. Para el caso de error, repite con una salida igual o anterior a la entrada. El formulario muestra *"La fecha de salida debe ser posterior a la fecha de entrada."* y no se crea ninguna fila.
+
+#### 6. Pruebas automatizadas
+
+```bash
+make test-unit          # Go: controller + service con repositorio doble (sin BD)
+make test-integration   # Go + PostgreSQL real; RECREA la base de TEST_DATABASE_URL (debe terminar en _test)
+# E2E: requiere db, api y web-prod en marcha (pasos 2-4)
+cd tests/e2e && npm install && npx playwright install chromium && cd ../..
+make test-e2e
+```
+
+Resultados obtenidos en esta entrega en [§2.6](#26-tests).
 
 ## 2. Arquitectura del Sistema
 
@@ -581,6 +652,20 @@ El proyecto seguirá **TDD (RED → GREEN → REFACTOR)**, derivando pruebas de 
 
 La estrategia detallada y la matriz requisito → prueba están en [`docs/architecture/testing-strategy.md`](docs/architecture/testing-strategy.md).
 
+**Pruebas ejecutadas en la Entrega 2** (19-11-2026, en local). La verificación final partió de una base vacía (`docker compose down -v`) y siguió los pasos 1 a 6 de [§1.4](#14-instrucciones-de-instalación) tal como están escritos:
+
+| Suite | Ubicación | Casos | Resultado |
+|---|---|---|---|
+| Unitarias HTTP (controller + service, repositorio doble) | `backend/internal/controllers/booking_controller_test.go` | 1 válido, 14 de validación `400`, 1 `404` | ✅ PASS |
+| Integración Go + PostgreSQL 16 | `backend/tests/integration/booking_requests_test.go` | `GET /accommodations` devuelve solo activos y exactamente los 5 campos de `AccommodationSummary`; alojamiento válido persistido `PENDING` con todos sus datos; tour sin `end_date`; 4 rechazos sin filas nuevas; 4 violaciones de `CHECK` rechazadas por PostgreSQL | ✅ PASS (5 pruebas, 8 subcasos) |
+| E2E Playwright (Chromium) contra `make web-prod` | `tests/e2e/booking-request.spec.ts` | Recorrido completo con comprobación de la fila `PENDING` en BD; error de fechas visible en el formulario; alojamiento inactivo → 404 | ✅ PASS (3), en dos ejecuciones consecutivas |
+| E2E contra `make web` (modo dev) | ídem | — | ⚠️ Con la caché de desarrollo vacía falló el primer test por *timeout*: la ruta tardó más de 5 s en compilarse. Lo reproduje dos veces; la ejecución siguiente pasó. Ver §1.4 paso 4 |
+| Migraciones ida y vuelta | `make db-reset` | `down` → `up` → `seed` | ✅ sin errores |
+| Build y tipado del frontend | `npm run typecheck`; `npm run build` (dentro de `make web-prod`) | — | ✅ sin errores |
+| Contrato OpenAPI | `redocly lint docs/api/openapi.yaml` (`@redocly/cli@1.25.0`, la misma versión de la Entrega 1) y `diff` con el YAML de §4 | 4 operaciones | ✅ válido; copia idéntica. Advertencias solo de estilo: `operationId` e `info-license` (ya presentes en la Entrega 1) y `operation-4xx-response` en `GET /accommodations`, que no tiene parámetros |
+
+**No ejecutado en este corte:** Vitest/RTL, k6, `govulncheck`, medición de cobertura y CI. Las pruebas se escribieron junto al código con asistencia de IA: no hay evidencia de un ciclo RED → GREEN estricto por prueba (ver `prompts.md` §8).
+
 ## 3. Modelo de Datos
 
 El modelo de datos planificado utilizará **PostgreSQL** e incluye **15 tablas**. El diseño responde a las funcionalidades F01–F07 y a las decisiones de negocio aprobadas.
@@ -784,11 +869,12 @@ API **REST/JSON** desarrollada en **Go (Golang) con Chi v5**, bajo el prefijo `/
 - **Versión:** `v1`.
 - **Formato:** JSON.
 
-A continuación se resumen las **3 operaciones representativas** del flujo principal de la plataforma, especificadas mediante **OpenAPI 3.0.3**:
+A continuación se resumen las **4 operaciones** del contrato, especificadas mediante **OpenAPI 3.0.3**. Las 3 primeras de la lista se aprobaron en la Entrega 1 y la consulta de alojamientos en la Entrega 2 (D-E2-01):
 
 1. `GET /api/v1/attractions` — Consultar atractivos turísticos.
 2. `POST /api/v1/booking-requests` — Registrar solicitudes de reserva.
 3. `PATCH /api/v1/booking-requests/{id}/status` — Confirmar o rechazar una solicitud (solo `ADMIN`).
+4. `GET /api/v1/accommodations` — Consultar los alojamientos activos para iniciar una solicitud.
 
 **Resumen de operaciones documentadas**
 
@@ -797,6 +883,7 @@ A continuación se resumen las **3 operaciones representativas** del flujo princ
 | `GET /api/v1/attractions` | Público | `q`, `category`, `page`, `limit` | `200` con colección paginada de atractivos activos | `400` parámetros inválidos, `500` error interno |
 | `POST /api/v1/booking-requests` | Público | Tipo de recurso por referencia exclusiva a alojamiento o tour; contacto, fechas y participantes | `201`, identificador y `PENDING` | `400` validación, `404` recurso ausente/inactivo, `500` error interno |
 | `PATCH /api/v1/booking-requests/{id}/status` | Solo `ADMIN` | UUID y nuevo estado `CONFIRMED` o `REJECTED` | `200` estado actualizado de manera atómica | `400`, `401`, `403`, `404`, `409`, `500` |
+| `GET /api/v1/accommodations` | Público | — | `200` con los alojamientos activos: `id`, `name`, `accommodation_type`, `address`, `description` | `500` error interno |
 
 **Contrato canónico:** [`docs/api/openapi.yaml`](docs/api/openapi.yaml). Contiene las estructuras de datos, parámetros, códigos de respuesta, ejemplos y validaciones de los tres endpoints anteriores. El bloque YAML de esta sección es una copia exacta de ese archivo: ante cualquier cambio se modifica primero el archivo canónico y después se replica aquí.
 
@@ -812,14 +899,18 @@ openapi: 3.0.3
 # se edita este archivo y se sincroniza la copia del README.
 # Origen: prompts.md §4, Prompt 1 — Diseño y documentación del contrato REST API.
 # Diferencias respecto del contrato inicial del README: docs/api/api-reference.md §7.
-# Estado: contrato propuesto de tres operaciones; endpoints no implementados ni desplegados.
+# Estado: contrato de cuatro operaciones. GET /accommodations se incorporó en la
+# Entrega 2 (decisión D-E2-01, aprobada; docs/specs/entrega-2-solicitud-alojamiento.md).
+# Implementados en backend/: GET /accommodations y POST /booking-requests.
+# Sin implementar: GET /attractions y PATCH /booking-requests/{id}/status. Nada desplegado.
 
 info:
   title: Descubre Barquisimeto API
   version: 1.0.0
   description: >
     API REST para catálogo turístico y gestión de reservas.
-    Documenta exclusivamente las tres operaciones aprobadas para la entrega 1.
+    Documenta las tres operaciones aprobadas en la entrega 1 y la consulta
+    mínima de alojamientos activos aprobada en la entrega 2 (D-E2-01).
     No incluye pagos ni disponibilidad en tiempo real.
 
 servers:
@@ -881,6 +972,22 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AttractionImage"
+
+    AccommodationSummary:
+      type: object
+      description: >
+        Vista pública mínima de un alojamiento activo, suficiente para que el
+        visitante lo elija antes de solicitar una reserva (D-E2-01). No expone
+        contacto, coordenadas, imágenes, servicios ni el indicador is_active.
+      required: [id, name, accommodation_type, address, description]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        accommodation_type:
+          type: string
+          enum: [HOTEL, POSADA, APARTAMENTO, CASA_VACACIONAL, OTRO]
+        address: { type: string, nullable: true }
+        description: { type: string, nullable: true }
 
     BookingRequestBase:
       type: object
@@ -1080,6 +1187,46 @@ paths:
                 error: INTERNAL_ERROR
                 message: "Ocurrió un error inesperado. Inténtalo más tarde."
 
+  /accommodations:
+    get:
+      tags: [Accommodations]
+      summary: Consultar alojamientos activos
+      description: >
+        Devuelve únicamente los alojamientos activos, que son los que admiten
+        solicitudes nuevas, ordenados por nombre. Sin paginación ni filtros.
+        Operación mínima para iniciar una solicitud de HU-002 (D-E2-01); el
+        catálogo F02 completo sigue pendiente (A10). No requiere autenticación.
+      security: []
+      responses:
+        "200":
+          description: Alojamientos activos (lista vacía si no hay ninguno)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AccommodationSummary"
+              example:
+                data:
+                  - id: "8f7a2e41-1c99-4fd0-9b2c-87d9b10a6e13"
+                    name: "Hotel Crepúsculo Demo"
+                    accommodation_type: HOTEL
+                    address: "Av. de Prueba 123, Barquisimeto"
+                    description: "Hotel ficticio de prueba cercano al centro."
+        "500":
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: INTERNAL_ERROR
+                message: "Ocurrió un error inesperado. Inténtalo más tarde."
+
   /booking-requests:
     post:
       tags: [Booking Requests]
@@ -1261,15 +1408,19 @@ paths:
                 message: "Ocurrió un error inesperado. Inténtalo más tarde."
 ```
 
-**Decisiones pendientes antes de implementar HU-001:** semántica del parámetro `q`, representación de categoría (ID o slug), orden estable para paginación y combinación de filtros. Para HU-003 también falta definir el contrato de consulta y filtrado administrativo; no se agrega una cuarta ruta a esta entrega.
+**Decisiones pendientes antes de implementar HU-001:** semántica del parámetro `q`, representación de categoría (ID o slug), orden estable para paginación y combinación de filtros. Para HU-003 también falta definir el contrato de consulta y filtrado administrativo; en la Entrega 1 no se agregó una cuarta ruta. La única operación añadida después es `GET /api/v1/accommodations` (Entrega 2, D-E2-01).
 
 **Autenticación:** el acceso administrativo necesita identidad y rol `ADMIN`; el mecanismo está pendiente. `BearerAuth` es una representación provisional del contrato, no una decisión de usar JWT.
 
-**Estado:** las operaciones son especificaciones de diseño. Todavía no se han implementado ni desplegado.
+**Estado (Entrega 2):** `GET /api/v1/accommodations` y `POST /api/v1/booking-requests` están **implementados** en `backend/`. `GET /api/v1/attractions` y `PATCH /api/v1/booking-requests/{id}/status` siguen sin implementar. Ninguna operación está desplegada.
+
+**Incorporación de `GET /api/v1/accommodations` (D-E2-01):** se implementó primero como propuesta separada. Tras la aprobación humana se incorporó a este contrato canónico, después de contrastarla con el handler, con la respuesta real y con el consumo de Next.js. Los demás endpoints no cambiaron. La operación expone solo los alojamientos activos y los 5 campos públicos que usa el selector. La prueba de integración `TestListAccommodations_ReturnsOnlyActive` comprueba ambas cosas.
 
 ## 5. Historias de Usuario
 
 Se documentan **exactamente 3 historias de usuario principales** de Descubre Barquisimeto, siguiendo el formato **Como / Quiero / Para** y criterios de aceptación verificables.
+
+> **Entrega 2:** estas 3 historias son las **imprescindibles del MVP final**: descubrir, solicitar y resolver. **HU-002 funciona para alojamientos**; HU-001 y HU-003 están pendientes. La relación con los tickets y los tickets que faltan está en [`tickets/README.md` §7](docs/delivery/tickets/README.md#7-mvp-final-historias-imprescindibles-y-estado-tras-la-entrega-2).
 
 ### HU-001 — Exploración de atractivos turísticos
 
@@ -1433,6 +1584,8 @@ Los escenarios son una **traducción documental de los criterios acordados**, to
 
 La primera entrega documenta **tres tickets representativos** (frontend, backend y base de datos), no el backlog completo del MVP. Las prioridades, estimaciones y asignaciones de sprint permanecen pendientes.
 
+> **Estado tras la Entrega 2:** TICKET-002 está **implementado**; TICKET-003 es **parcial** (3 de 15 tablas); TICKET-001 sigue sin implementar. Para cubrir HU-001 y HU-003 faltan tickets: `GET /attractions`, `PATCH .../status`, consulta administrativa, área administrativa y autenticación. Están registrados como pendientes en [`tickets/README.md` §7.2](docs/delivery/tickets/README.md#72-historias--tickets-accionables).
+
 | Ticket | Tipo | Historia principal | Resultado esperado |
 |---|---|---|---|
 | **TICKET-001 — Catálogo turístico** | Frontend | HU-001 / F01 | Vista de atractivos activos con búsqueda, filtros, paginación y estados de carga/vacío/error. |
@@ -1480,5 +1633,7 @@ La primera entrega documenta **tres tickets representativos** (frontend, backend
 **Validaciones de un eventual PR documental:** revisión de Markdown y enlaces, coherencia de las 15 entidades, tres operaciones OpenAPI, historias y tickets, sintaxis Mermaid y consistencia de estados documentados. La validación de render visual de Mermaid sigue pendiente donde no se haya ejecutado.
 
 Los PR de desarrollo posteriores deberán incluir historia y requisitos de referencia, resumen del cambio, pruebas realmente ejecutadas, revisión de seguridad y aprobación humana antes de integrar. El flujo de CI, guardrails y revisión adversarial está **propuesto**, todavía no implementado.
+
+**Entrega 2:** los cambios del flujo SPEC-E2-01 están en la rama `feature/entrega-2-hppy`, listos para revisión local. **Todavía no se ha publicado la rama ni se ha creado un Pull Request.** Su descripción deberá seguir la plantilla de `pr-process.md` y citar las pruebas de §2.6.
 
 **Documentación detallada:** [plantilla de descripción de Pull Request](docs/delivery/pull-requests/pr-process.md#1-plantilla-de-descripción-de-pull-request), proceso completo en [`docs/delivery/pull-requests/pr-process.md`](docs/delivery/pull-requests/pr-process.md) y estado de PR001 en [`docs/delivery/pull-requests/PR-001.md`](docs/delivery/pull-requests/PR-001.md).
