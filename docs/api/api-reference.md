@@ -26,8 +26,12 @@
 | `GET /api/v1/attractions` | Público | HU-001 | F01 | `200` | `400`, `500` |
 | `POST /api/v1/booking-requests` | Público | HU-002 | F04 | `201` | `400`, `404`, `500` |
 | `PATCH /api/v1/booking-requests/{id}/status` | Solo `ADMIN` | HU-003 | F05 | `200` | `400`, `401`, `403`, `404`, `409`, `500` |
+| `GET /api/v1/accommodations` | Público | HU-002 | F04 (apoyo) | `200` | `500` |
+| `GET /api/v1/categories` | Público | HU-001 | F01 | `200` | `500` |
+| `POST /api/v1/auth/login` | Público | HU-003 | F05 | `200` | `400`, `401`, `500` |
+| `GET /api/v1/booking-requests` | Solo `ADMIN` | HU-003 | F05 | `200` | `400`, `401`, `403`, `500` |
 
-No existen otras rutas. La consulta y el filtrado administrativos de HU-003 **no tienen contrato** (A1); antes de implementarlos debe formalizarse y autorizarse cualquier ruta adicional (README §4).
+`GET /accommodations` se añadió en la Entrega 2 (D-E2-01). `GET /categories`, `POST /auth/login` y `GET /booking-requests` se añadieron en la Entrega Final (D-EF-02 y D-EF-04, [SPEC-EF-00](../specs/final-00-decisiones.md)); con ellas queda resuelta la brecha A1. El detalle de parámetros, reglas y errores de estas operaciones está en el contrato canónico [`openapi.yaml`](openapi.yaml) y en [SPEC-EF-01](../specs/final-01-atractivos.md) y [SPEC-EF-02](../specs/final-02-administracion.md). Las secciones 3 a 6 de este documento conservan la redacción de la Entrega 1.
 
 ## 3. Parámetros y cuerpos
 
@@ -212,16 +216,19 @@ Base de comparación: bloque YAML **inicial** de README §4 (versión inicial de
 | Equivalencia de README §4 con el canónico | Comparación exacta del bloque YAML | Idéntico |
 | Comportamiento de `oneOf` | Script Python temporal con `jsonschema` 4.10.3, convirtiendo `nullable` de OAS 3.0 | 12 de 12 casos con el resultado esperado (válidos: alojamiento, tour y variantes con `null`; inválidos: ambos servicios, ninguno, ambos `null`, alojamiento sin `end_date`, tour con `end_date`, `people_count` 0, sin correo) |
 
+| Lint del contrato ampliado en la Entrega Final, F1 (siete operaciones) | `npx @redocly/cli@1.25.0 lint` | Válido; 0 errores; 10 avisos de estilo: `operation-operationId` ×7, `info-license` ×1 y `operation-4xx-response` ×2 (`GET /accommodations` y `GET /categories`, sin parámetros) |
+| Equivalencia de README §4 con el canónico (Entrega Final, F1) | Comparación exacta del bloque YAML | Idéntico |
+
 Los avisos no se corrigieron: añadir `license` u `operationId` no estaba autorizado (C4 se limita a esquemas de error y exclusividad). Se registran como pendientes (A17).
 
 ## 9. Decisiones pendientes
 
 | Código | Decisión |
 |---|---|
-| A1 | Contrato de consulta y filtrado administrativo (HU-003) |
-| A5 | Esquema de seguridad definitivo |
-| A11 | Formato de la referencia devuelta |
+| A1 | ~~Contrato de consulta y filtrado administrativo (HU-003)~~ Resuelto: D-EF-02 |
+| A5 | ~~Esquema de seguridad definitivo~~ Resuelto: D-EF-01 (JWT, ADR-P01) |
+| A11 | ~~Formato de la referencia devuelta~~ Resuelto: D-E2-02 (el `id` UUID) |
 | A12 | Validaciones de fechas pasadas, antelación y máximo de personas |
-| A16 | Semántica de `q` y `category`, orden y comportamiento fuera de rango |
+| A16 | ~~Semántica de `q` y `category`, orden y comportamiento fuera de rango~~ Resuelto: D-EF-03 |
 | A17 | Catálogo de códigos `error`; `operationId` y `license` |
 | C5 | Rate limiting y `429` |

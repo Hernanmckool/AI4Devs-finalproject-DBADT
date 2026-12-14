@@ -1,7 +1,7 @@
 # TICKET-001 — Implementación del catálogo turístico
 
 > **Prompt de origen:** §6, Prompt 1, en [`prompts.md`](../../../prompts.md). **Fuente:** [`README.md`](../../../README.md) §6 (TICKET-001).
-> **Estado:** aprobado; **no implementado**. Ticket **representativo** de la primera entrega académica; no forma parte de un backlog completo del MVP ([alcance](README.md#6-trabajo-que-requerirá-tickets-posteriores)).
+> **Estado (Entrega Final):** aprobado; **no implementado**; se implementa en la fase **F4** según [SPEC-EF-01](../../specs/final-01-atractivos.md). Depende de [TICKET-004](TICKET-004.md) (backend). Las pruebas de frontend pasan de Vitest/RTL a **Playwright** (D-EF-10); las tareas T1-02 y T1-03 se ajustan abajo. *Estado en la Entrega 1: aprobado; no implementado. Ticket representativo de la primera entrega académica ([alcance](README.md#6-trabajo-que-requerirá-tickets-posteriores)).*
 
 | Campo | Valor |
 |---|---|
@@ -42,8 +42,8 @@ Desarrollar en Next.js con TypeScript la interfaz del catálogo de atractivos: e
 | ID | Fase | Tarea | Responsable | Evidencia |
 |---|---|---|---|---|
 | T1-01 | Spec | Revisar HU-001 y el contrato; confirmar los escenarios de activos, filtros, paginación y vacío | Agente de especificaciones + humano | Escenarios aprobados (HAP-01) |
-| T1-02 | RED | Pruebas Vitest/RTL de los estados `loading`, `empty` y `error`, de la lista y de la tarjeta | Agente de testing | Salida del fallo esperado |
-| T1-03 | RED | Pruebas de búsqueda, filtro, combinación y paginación con respuestas simuladas del contrato | Agente de testing | Salida del fallo esperado |
+| T1-02 | RED | Pruebas Playwright (E2E-A01 a E2E-A05 de SPEC-EF-01) de la lista, el estado vacío y el error. *Entrega 1: Vitest/RTL; sustituido por D-EF-10* | Agente de testing | Salida del fallo esperado |
+| T1-03 | RED | Búsqueda, filtro, combinación y paginación contra la API real con el seed; la combinación y los bordes se cubren en integración (INT-A03 a INT-A11) | Agente de testing | Salida del fallo esperado |
 | T1-04 | GREEN | Componentes reutilizables (tarjeta, búsqueda, filtros, paginación, galería) | Agente implementador | Suite en verde |
 | T1-05 | GREEN | Cliente de API y tipos alineados con `openapi.yaml`; el filtrado definitivo queda en el backend | Agente implementador | Suite en verde |
 | T1-06 | REFACTOR | Eliminar duplicaciones y revisar la accesibilidad de la navegación | Agente implementador | Suite en verde |
@@ -97,4 +97,4 @@ GR-01, GR-02, GR-03, GR-05 (consumo coherente con el contrato), GR-06, GR-08, GR
 
 ## 10. Definición de terminado
 
-Los criterios de HU-001 están cubiertos por pruebas relevantes, el contrato no se rompe, los estados `loading`, `empty` y `error` están presentes y la revisión humana acepta la evidencia.
+Los criterios de HU-001 están cubiertos por pruebas relevantes (EF1-AC01 a EF1-AC12 de SPEC-EF-01), el contrato no se rompe, los estados `loading`, `empty` y `error` están presentes, las pruebas E2E existentes siguen en verde y la revisión humana acepta la evidencia.

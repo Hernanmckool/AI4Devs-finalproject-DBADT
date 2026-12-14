@@ -5,18 +5,23 @@ openapi: 3.0.3
 # se edita este archivo y se sincroniza la copia del README.
 # Origen: prompts.md §4, Prompt 1 — Diseño y documentación del contrato REST API.
 # Diferencias respecto del contrato inicial del README: docs/api/api-reference.md §7.
-# Estado: contrato de cuatro operaciones. GET /accommodations se incorporó en la
+# Estado: contrato de siete operaciones. GET /accommodations se incorporó en la
 # Entrega 2 (decisión D-E2-01, aprobada; docs/specs/entrega-2-solicitud-alojamiento.md).
+# Entrega Final (F1): GET /categories, POST /auth/login y GET /booking-requests
+# (D-EF-02 y D-EF-04, aprobadas; docs/specs/final-00-decisiones.md). AttractionImage
+# admite rutas relativas e incluye la atribución de la foto (D-EF-11 y D-EF-12, aprobadas).
 # Implementados en backend/: GET /accommodations y POST /booking-requests.
-# Sin implementar: GET /attractions y PATCH /booking-requests/{id}/status. Nada desplegado.
+# Sin implementar: el resto (fases F3, F5 y F6). Nada desplegado.
 
 info:
   title: Descubre Barquisimeto API
-  version: 1.0.0
+  version: 1.1.0
   description: >
     API REST para catálogo turístico y gestión de reservas.
-    Documenta las tres operaciones aprobadas en la entrega 1 y la consulta
-    mínima de alojamientos activos aprobada en la entrega 2 (D-E2-01).
+    Documenta las tres operaciones aprobadas en la entrega 1, la consulta
+    mínima de alojamientos activos aprobada en la entrega 2 (D-E2-01) y las
+    operaciones del MVP final: categorías, login administrativo y listado
+    administrativo de solicitudes (D-EF-02, D-EF-04).
     No incluye pagos ni disponibilidad en tiempo real.
 
 servers:
@@ -27,9 +32,12 @@ components:
     BearerAuth:
       type: http
       scheme: bearer
+      bearerFormat: JWT
       description: >
-        Mecanismo provisional para acceso administrativo. No equivale a la
-        adopción de JWT; el mecanismo definitivo está pendiente (ADR-P01).
+        Token JWT HS256 emitido por POST /auth/login, con expiración de 8 horas
+        (ADR-P01 aceptada, D-EF-01). Solo usuarios con rol ADMIN activos.
+        Sin token o con un token inválido, expirado o de un usuario desactivado
+        la API responde 401; con un rol distinto de ADMIN, 403.
 
   schemas:
     Error:
@@ -57,9 +65,36 @@ components:
     AttractionImage:
       type: object
       properties:
-        image_url: { type: string, format: uri }
+        image_url:
+          type: string
+          format: uri-reference
+          description: >
+            Ruta relativa al sitio (por ejemplo /images/attractions/obelisco.jpg)
+            o URL absoluta (D-EF-11).
         is_primary: { type: boolean }
         display_order: { type: integer }
+        author:
+          type: string
+          nullable: true
+          description: Autor de la fotografía, tal como exige su licencia (D-EF-12).
+        license:
+          type: string
+          nullable: true
+          description: Licencia, por ejemplo "CC BY-SA 4.0" (D-EF-12).
+        source_url:
+          type: string
+          format: uri
+          nullable: true
+          description: Página de origen de la fotografía y de su licencia (D-EF-12).
+
+    Pagination:
+      type: object
+      required: [page, limit, total, total_pages]
+      properties:
+        page: { type: integer }
+        limit: { type: integer }
+        total: { type: integer }
+        total_pages: { type: integer }
 
     Attraction:
       type: object
@@ -188,6 +223,50 @@ components:
           type: string
           format: date-time
 
+    BookingRequestAdmin:
+      type: object
+      description: Solicitud tal como la ve la administración (D-EF-02).
+      required: [id, status, service, contact_name, contact_email, start_date, people_count, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        status:
+          type: string
+          enum: [PENDING, CONFIRMED, REJECTED]
+        service:
+          type: object
+          required: [type, id, name]
+          properties:
+            type:
+              type: string
+              enum: [ACCOMMODATION, TOUR]
+            id: { type: string, format: uuid }
+            name: { type: string }
+        contact_name: { type: string }
+        contact_email: { type: string, format: email }
+        contact_phone: { type: string, nullable: true }
+        start_date: { type: string, format: date }
+        end_date: { type: string, format: date, nullable: true }
+        people_count: { type: integer }
+        observations: { type: string, nullable: true }
+        created_at: { type: string, format: date-time }
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 1 }
+
+    LoginResponse:
+      type: object
+      required: [access_token, token_type, expires_at]
+      properties:
+        access_token: { type: string }
+        token_type:
+          type: string
+          enum: [Bearer]
+        expires_at: { type: string, format: date-time }
+
     BookingStatusUpdate:
       type: object
       required: [status]
@@ -214,14 +293,20 @@ paths:
       description: >
         Retorna atractivos activos de Barquisimeto y alrededores.
         Permite búsqueda por nombre, filtros por categoría y
-        paginación. No requiere autenticación.
+        paginación. No requiere autenticación. Semántica (D-EF-03):
+        q es una coincidencia parcial en el nombre sin distinguir
+        mayúsculas; category es el slug de la categoría; ambos se
+        combinan con Y; orden estable por nombre e id. Una categoría
+        inexistente o una página fuera de rango devuelven data vacío.
       security: []
       parameters:
         - name: q
           in: query
-          schema: { type: string }
+          description: Texto a buscar en el nombre. Vacío equivale a no filtrar.
+          schema: { type: string, maxLength: 100 }
         - name: category
           in: query
+          description: Slug de la categoría (GET /categories).
           schema: { type: string }
         - name: page
           in: query
@@ -249,12 +334,7 @@ paths:
                     items:
                       $ref: "#/components/schemas/Attraction"
                   pagination:
-                    type: object
-                    properties:
-                      page: { type: integer }
-                      limit: { type: integer }
-                      total: { type: integer }
-                      total_pages: { type: integer }
+                    $ref: "#/components/schemas/Pagination"
               example:
                 data:
                   - id: "7d2e8aa0-4a73-4de1-92c5-b12e097a4121"
@@ -283,6 +363,104 @@ paths:
                 message: "Los parámetros de consulta no son válidos."
                 details:
                   limit: "Debe estar entre 1 y 100."
+        "500":
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: INTERNAL_ERROR
+                message: "Ocurrió un error inesperado. Inténtalo más tarde."
+
+  /categories:
+    get:
+      tags: [Attractions]
+      summary: Consultar categorías
+      description: >
+        Devuelve todas las categorías (nombre y slug), ordenadas por nombre,
+        para construir el filtro del catálogo (D-EF-04). No requiere
+        autenticación.
+      security: []
+      responses:
+        "200":
+          description: Categorías disponibles
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Category"
+              example:
+                data:
+                  - name: "Histórico"
+                    slug: "historico"
+                  - name: "Religioso"
+                    slug: "religioso"
+        "500":
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: INTERNAL_ERROR
+                message: "Ocurrió un error inesperado. Inténtalo más tarde."
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Iniciar sesión administrativa
+      description: >
+        Valida correo y contraseña de un usuario ADMIN activo y devuelve un
+        token JWT con expiración (D-EF-01, D-EF-02). Ante credenciales
+        incorrectas, usuario inexistente o desactivado responde siempre el
+        mismo 401, sin revelar si el correo existe.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+            example:
+              email: "admin@example.com"
+              password: "una-contraseña-larga"
+      responses:
+        "200":
+          description: Sesión iniciada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+              example:
+                access_token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                token_type: Bearer
+                expires_at: "2027-01-10T20:00:00Z"
+        "400":
+          description: Cuerpo inválido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: VALIDATION_ERROR
+                message: "Revisa los datos de acceso."
+                details:
+                  email: "El correo electrónico es obligatorio."
+        "401":
+          description: Credenciales no válidas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: INVALID_CREDENTIALS
+                message: "Correo o contraseña incorrectos."
         "500":
           description: Error interno del servidor
           content:
@@ -334,6 +512,122 @@ paths:
                 message: "Ocurrió un error inesperado. Inténtalo más tarde."
 
   /booking-requests:
+    get:
+      tags: [Booking Requests]
+      summary: Consultar solicitudes (administración)
+      description: >
+        Lista las solicitudes para la bandeja administrativa con sus datos de
+        contacto y observaciones (D-EF-02). Filtros opcionales combinables;
+        from y to se aplican a start_date de forma inclusiva. Orden por fecha
+        de creación descendente. Solo ADMIN.
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [PENDING, CONFIRMED, REJECTED]
+        - name: service_type
+          in: query
+          schema:
+            type: string
+            enum: [ACCOMMODATION, TOUR]
+        - name: from
+          in: query
+          description: Fecha mínima de start_date (inclusiva).
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          description: Fecha máxima de start_date (inclusiva). No puede ser anterior a from.
+          schema: { type: string, format: date }
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        "200":
+          description: Listado paginado de solicitudes
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, pagination]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/BookingRequestAdmin"
+                  pagination:
+                    $ref: "#/components/schemas/Pagination"
+              example:
+                data:
+                  - id: "b49ecb72-8a34-4cb2-82a9-bd2c2a9c0f31"
+                    status: PENDING
+                    service:
+                      type: ACCOMMODATION
+                      id: "8f7a2e41-1c99-4fd0-9b2c-87d9b10a6e13"
+                      name: "Hotel Crepúsculo Demo"
+                    contact_name: "Visitante de ejemplo"
+                    contact_email: "visitante@example.com"
+                    contact_phone: null
+                    start_date: "2027-01-10"
+                    end_date: "2027-01-12"
+                    people_count: 2
+                    observations: null
+                    created_at: "2026-12-14T15:00:00Z"
+                pagination:
+                  page: 1
+                  limit: 20
+                  total: 1
+                  total_pages: 1
+        "400":
+          description: Parámetros de consulta inválidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: VALIDATION_ERROR
+                message: "Los parámetros de consulta no son válidos."
+                details:
+                  to: "Debe ser igual o posterior a from."
+        "401":
+          description: Autenticación requerida
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: AUTHENTICATION_REQUIRED
+                message: "Debes iniciar sesión para realizar esta operación."
+        "403":
+          description: El usuario no tiene rol ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: FORBIDDEN
+                message: "No tienes permisos para gestionar solicitudes."
+        "500":
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: INTERNAL_ERROR
+                message: "Ocurrió un error inesperado. Inténtalo más tarde."
     post:
       tags: [Booking Requests]
       summary: Registrar solicitud de reserva

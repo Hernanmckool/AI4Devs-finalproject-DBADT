@@ -34,6 +34,7 @@ Este README presenta la definición del producto, la arquitectura, el modelo de 
 | [`docs/delivery/tickets/README.md`](docs/delivery/tickets/README.md) | Índice de tickets; proceso previsto de Pull Requests en [`pr-process.md`](docs/delivery/pull-requests/pr-process.md). |
 | [`docs/ai/traceability.md`](docs/ai/traceability.md) | Trazabilidad entre los prompts y los documentos generados. |
 | [`docs/specs/entrega-2-solicitud-alojamiento.md`](docs/specs/entrega-2-solicitud-alojamiento.md) | **Entrega 2:** spec del flujo implementado, criterios verificables y decisiones mínimas D-E2-01 a D-E2-10. |
+| [`docs/specs/final-00-decisiones.md`](docs/specs/final-00-decisiones.md) | **Entrega Final:** alcance, decisiones D-EF-01 a D-EF-16 y tickets. Specs hijas: [atractivos](docs/specs/final-01-atractivos.md), [administración](docs/specs/final-02-administracion.md) y [diseño frontend](docs/specs/final-03-diseno-frontend.md). |
 
 ## 1. Descripción general del producto
 
@@ -202,18 +203,41 @@ Las siete funcionalidades anteriores constituyen el **alcance funcional definido
 
 ### 1.4. Instrucciones de instalación
 
-**Estado (Entrega 2):** instrucciones verificadas en local (WSL2 Ubuntu + Docker Desktop) para el único flujo implementado: [SPEC-E2-01](docs/specs/entrega-2-solicitud-alojamiento.md). No hay despliegue.
+**Estado (Entrega Final, F0):** instrucciones verificadas en local en **macOS 15 (Apple Silicon)** y, en la Entrega 2, en **WSL2 Ubuntu**, ambos con Docker Desktop. Cubren el flujo implementado: [SPEC-E2-01](docs/specs/entrega-2-solicitud-alojamiento.md). No hay despliegue.
 
 #### Requisitos previos
 
-| Herramienta | Versión usada en la verificación |
-|---|---|
-| Docker con Compose v2 | Docker 28.5.1 |
-| Go | 1.27.3 (el mínimo declarado en `backend/go.mod` es 1.25) |
-| Node.js / npm | Node 24.18 / npm 11.16 |
-| GNU Make | 4.3 (opcional; cada objetivo del `Makefile` es un comando corto que también puede ejecutarse a mano) |
+| Herramienta | Mínimo | Versiones verificadas |
+|---|---|---|
+| Docker con Compose v2 (`docker compose up --wait`) | Compose ≥ 2.1 | macOS: Docker 24.0.1, Compose 2.24.5 · WSL2: Docker 28.5.1 |
+| Go | 1.25 (`backend/go.mod`) | macOS: 1.26.5 · WSL2: 1.27.3 |
+| Node.js / npm | Node 24 | macOS: Node 24.16 / npm 11.13 · WSL2: Node 24.18 / npm 11.16 |
+| GNU Make | 3.81 | macOS: 3.81 (la de Apple) · WSL2: 4.3. Opcional: cada objetivo del `Makefile` es un comando corto que también puede ejecutarse a mano |
 
-PostgreSQL corre en Docker y se publica en el puerto **5433** del host, para no chocar con un PostgreSQL local en el 5432. La API usa el **8080** y el frontend el **3000**.
+En Windows, los comandos se ejecutan dentro de WSL2. Conviene clonar el repositorio en el disco de Linux (`~/`) y no en `/mnt/c`, porque la compilación de Next.js es mucho más lenta allí (ver paso 4).
+
+#### Puertos
+
+Todos los puertos se configuran en `.env`, que no se versiona. Los valores por defecto son:
+
+| Servicio | Variable | Por defecto | Notas |
+|---|---|---|---|
+| PostgreSQL (Docker) | `POSTGRES_PORT` | 5433 | Debe coincidir con el puerto de `DATABASE_URL` y `TEST_DATABASE_URL` |
+| API Go | `API_PORT` | 8080 | Debe coincidir con el puerto de `API_URL` |
+| Frontend Next.js | `WEB_PORT` | 3000 | Lo usan `make web`, `make web-prod` y, si no se define `WEB_URL`, el E2E |
+
+Si alguno está ocupado por otro proyecto, cambia el valor en `.env` y en las URL que dependen de él. Ejemplo verificado en macOS, con otro proyecto usando 5433, 8080 y 3000:
+
+```bash
+POSTGRES_PORT=5434
+DATABASE_URL=postgres://descubre:descubre_dev@localhost:5434/descubre?sslmode=disable
+TEST_DATABASE_URL=postgres://descubre:descubre_dev@localhost:5434/descubre_test?sslmode=disable
+API_PORT=8081
+API_URL=http://localhost:8081
+WEB_PORT=3002
+```
+
+`API_URL` se fija al compilar el frontend (`rewrites` de Next.js). Si la cambias, vuelve a ejecutar `make web-prod`. Para comprobar qué ocupa un puerto: `lsof -nP -iTCP:<puerto> -sTCP:LISTEN` y `docker ps`.
 
 #### 1. Configuración
 
@@ -221,7 +245,7 @@ PostgreSQL corre en Docker y se publica en el puerto **5433** del host, para no 
 git clone https://github.com/Hernanmckool/AI4Devs-finalproject-DBADT.git
 cd AI4Devs-finalproject-DBADT
 git switch feature/entrega-2-hppy
-cp .env.example .env          # credenciales solo de desarrollo; .env no se versiona
+cp .env.example .env          # credenciales solo de desarrollo; .env no se versiona. Ajusta los puertos si hace falta
 ```
 
 **Credenciales de prueba:** el flujo es público y no requiere iniciar sesión (todavía no hay usuarios ni autenticación, ADR-P01). La única credencial es la de PostgreSQL local de `.env.example`: usuario `descubre`, contraseña `descubre_dev`, base `descubre`. Es un valor de ejemplo exclusivo para desarrollo.
@@ -240,24 +264,24 @@ El seed crea dos alojamientos activos (*Hotel Crepúsculo Demo*, *Posada Cardena
 
 ```bash
 make api          # cd backend && go run ./cmd/api  (lee DATABASE_URL y API_PORT de .env)
-curl -s localhost:8080/healthz                     # {"status":"ok"}
+curl -s localhost:8080/healthz                     # {"status":"ok"}  (usa tu API_PORT)
 curl -s localhost:8080/api/v1/accommodations       # 2 alojamientos activos
 ```
 
 #### 4. Frontend Next.js (terminal 2)
 
 ```bash
-cd frontend && npm install && cd ..
-make web-prod     # npm run build && npm start → http://localhost:3000  (camino verificado)
+cd frontend && npm ci && cd ..
+make web-prod     # npm run build && next start -p $WEB_PORT → http://localhost:3000  (camino verificado)
 ```
 
-Next.js reenvía `/api/v1/*` a `API_URL`, que por defecto es `http://localhost:8080` (D-E2-03).
+Next.js reenvía `/api/v1/*` a `API_URL`, que por defecto es `http://localhost:8080` (D-E2-03). `make` carga `.env` automáticamente; si ejecutas `npm run build` a mano, exporta antes las variables (`set -a; . ../.env; set +a`).
 
 **Modo desarrollo (`make web`, `next dev`):** arranca y sirve el flujo, y lo comprobé de forma manual. Tiene una limitación: cada ruta se compila en su primera visita. Con el repositorio en un disco de Windows montado en WSL (`/mnt/c`), esa compilación tardó más de 5 s y el E2E falló en la primera ejecución, mientras que la siguiente pasó. Por eso el E2E y la verificación de esta entrega usan `make web-prod`.
 
 #### 5. Verificación manual del flujo
 
-1. Abre `http://localhost:3000`: aparecen los dos alojamientos activos y el inactivo no se muestra.
+1. Abre `http://localhost:3000` (o tu `WEB_PORT`): aparecen los dos alojamientos activos y el inactivo no se muestra.
 2. Pulsa **Solicitar reserva** en uno de ellos y completa nombre, correo, fechas (salida posterior a entrada) y personas.
 3. Pulsa **Enviar solicitud**. La pantalla muestra **Solicitud recibida**, el número de referencia y el estado `PENDING`, y aclara que no confirma disponibilidad ni genera pago.
 4. Comprueba la persistencia:
@@ -274,8 +298,8 @@ Next.js reenvía `/api/v1/*` a `API_URL`, que por defecto es `http://localhost:8
 make test-unit          # Go: controller + service con repositorio doble (sin BD)
 make test-integration   # Go + PostgreSQL real; RECREA la base de TEST_DATABASE_URL (debe terminar en _test)
 # E2E: requiere db, api y web-prod en marcha (pasos 2-4)
-cd tests/e2e && npm install && npx playwright install chromium && cd ../..
-make test-e2e
+cd tests/e2e && npm ci && npx playwright install chromium && cd ../..
+make test-e2e           # usa WEB_URL o, si no existe, http://localhost:$WEB_PORT
 ```
 
 Resultados obtenidos en esta entrega en [§2.6](#26-tests).
@@ -884,8 +908,11 @@ A continuación se resumen las **4 operaciones** del contrato, especificadas med
 | `POST /api/v1/booking-requests` | Público | Tipo de recurso por referencia exclusiva a alojamiento o tour; contacto, fechas y participantes | `201`, identificador y `PENDING` | `400` validación, `404` recurso ausente/inactivo, `500` error interno |
 | `PATCH /api/v1/booking-requests/{id}/status` | Solo `ADMIN` | UUID y nuevo estado `CONFIRMED` o `REJECTED` | `200` estado actualizado de manera atómica | `400`, `401`, `403`, `404`, `409`, `500` |
 | `GET /api/v1/accommodations` | Público | — | `200` con los alojamientos activos: `id`, `name`, `accommodation_type`, `address`, `description` | `500` error interno |
+| `GET /api/v1/categories` | Público | — | `200` con todas las categorías (`name`, `slug`) ordenadas por nombre (D-EF-04) | `500` error interno |
+| `POST /api/v1/auth/login` | Público | `email`, `password` | `200` con un JWT con expiración (D-EF-01, D-EF-02) | `400` validación, `401` credenciales no válidas, `500` |
+| `GET /api/v1/booking-requests` | Solo `ADMIN` | `status`, `service_type`, `from`, `to`, `page`, `limit` | `200` con solicitudes paginadas, contacto y observaciones (D-EF-02) | `400`, `401`, `403`, `500` |
 
-**Contrato canónico:** [`docs/api/openapi.yaml`](docs/api/openapi.yaml). Contiene las estructuras de datos, parámetros, códigos de respuesta, ejemplos y validaciones de los tres endpoints anteriores. El bloque YAML de esta sección es una copia exacta de ese archivo: ante cualquier cambio se modifica primero el archivo canónico y después se replica aquí.
+**Contrato canónico:** [`docs/api/openapi.yaml`](docs/api/openapi.yaml). Contiene las estructuras de datos, parámetros, códigos de respuesta, ejemplos y validaciones de las siete operaciones anteriores. Las tres últimas se añadieron en la Entrega Final ([SPEC-EF-00](docs/specs/final-00-decisiones.md)) y todavía no están implementadas. El bloque YAML de esta sección es una copia exacta de ese archivo: ante cualquier cambio se modifica primero el archivo canónico y después se replica aquí.
 
 El contrato de solicitud usa `oneOf` para representar que se solicita exactamente un alojamiento o un tour, y define un formato común para errores. Estas precisiones no incorporan nuevas rutas ni modifican las reglas de negocio. La documentación ampliada y el detalle de las correcciones están en [`docs/api/api-reference.md`](docs/api/api-reference.md).
 
@@ -899,18 +926,23 @@ openapi: 3.0.3
 # se edita este archivo y se sincroniza la copia del README.
 # Origen: prompts.md §4, Prompt 1 — Diseño y documentación del contrato REST API.
 # Diferencias respecto del contrato inicial del README: docs/api/api-reference.md §7.
-# Estado: contrato de cuatro operaciones. GET /accommodations se incorporó en la
+# Estado: contrato de siete operaciones. GET /accommodations se incorporó en la
 # Entrega 2 (decisión D-E2-01, aprobada; docs/specs/entrega-2-solicitud-alojamiento.md).
+# Entrega Final (F1): GET /categories, POST /auth/login y GET /booking-requests
+# (D-EF-02 y D-EF-04, aprobadas; docs/specs/final-00-decisiones.md). AttractionImage
+# admite rutas relativas e incluye la atribución de la foto (D-EF-11 y D-EF-12, aprobadas).
 # Implementados en backend/: GET /accommodations y POST /booking-requests.
-# Sin implementar: GET /attractions y PATCH /booking-requests/{id}/status. Nada desplegado.
+# Sin implementar: el resto (fases F3, F5 y F6). Nada desplegado.
 
 info:
   title: Descubre Barquisimeto API
-  version: 1.0.0
+  version: 1.1.0
   description: >
     API REST para catálogo turístico y gestión de reservas.
-    Documenta las tres operaciones aprobadas en la entrega 1 y la consulta
-    mínima de alojamientos activos aprobada en la entrega 2 (D-E2-01).
+    Documenta las tres operaciones aprobadas en la entrega 1, la consulta
+    mínima de alojamientos activos aprobada en la entrega 2 (D-E2-01) y las
+    operaciones del MVP final: categorías, login administrativo y listado
+    administrativo de solicitudes (D-EF-02, D-EF-04).
     No incluye pagos ni disponibilidad en tiempo real.
 
 servers:
@@ -921,9 +953,12 @@ components:
     BearerAuth:
       type: http
       scheme: bearer
+      bearerFormat: JWT
       description: >
-        Mecanismo provisional para acceso administrativo. No equivale a la
-        adopción de JWT; el mecanismo definitivo está pendiente (ADR-P01).
+        Token JWT HS256 emitido por POST /auth/login, con expiración de 8 horas
+        (ADR-P01 aceptada, D-EF-01). Solo usuarios con rol ADMIN activos.
+        Sin token o con un token inválido, expirado o de un usuario desactivado
+        la API responde 401; con un rol distinto de ADMIN, 403.
 
   schemas:
     Error:
@@ -951,9 +986,36 @@ components:
     AttractionImage:
       type: object
       properties:
-        image_url: { type: string, format: uri }
+        image_url:
+          type: string
+          format: uri-reference
+          description: >
+            Ruta relativa al sitio (por ejemplo /images/attractions/obelisco.jpg)
+            o URL absoluta (D-EF-11).
         is_primary: { type: boolean }
         display_order: { type: integer }
+        author:
+          type: string
+          nullable: true
+          description: Autor de la fotografía, tal como exige su licencia (D-EF-12).
+        license:
+          type: string
+          nullable: true
+          description: Licencia, por ejemplo "CC BY-SA 4.0" (D-EF-12).
+        source_url:
+          type: string
+          format: uri
+          nullable: true
+          description: Página de origen de la fotografía y de su licencia (D-EF-12).
+
+    Pagination:
+      type: object
+      required: [page, limit, total, total_pages]
+      properties:
+        page: { type: integer }
+        limit: { type: integer }
+        total: { type: integer }
+        total_pages: { type: integer }
 
     Attraction:
       type: object
@@ -1082,6 +1144,50 @@ components:
           type: string
           format: date-time
 
+    BookingRequestAdmin:
+      type: object
+      description: Solicitud tal como la ve la administración (D-EF-02).
+      required: [id, status, service, contact_name, contact_email, start_date, people_count, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        status:
+          type: string
+          enum: [PENDING, CONFIRMED, REJECTED]
+        service:
+          type: object
+          required: [type, id, name]
+          properties:
+            type:
+              type: string
+              enum: [ACCOMMODATION, TOUR]
+            id: { type: string, format: uuid }
+            name: { type: string }
+        contact_name: { type: string }
+        contact_email: { type: string, format: email }
+        contact_phone: { type: string, nullable: true }
+        start_date: { type: string, format: date }
+        end_date: { type: string, format: date, nullable: true }
+        people_count: { type: integer }
+        observations: { type: string, nullable: true }
+        created_at: { type: string, format: date-time }
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 1 }
+
+    LoginResponse:
+      type: object
+      required: [access_token, token_type, expires_at]
+      properties:
+        access_token: { type: string }
+        token_type:
+          type: string
+          enum: [Bearer]
+        expires_at: { type: string, format: date-time }
+
     BookingStatusUpdate:
       type: object
       required: [status]
@@ -1108,14 +1214,20 @@ paths:
       description: >
         Retorna atractivos activos de Barquisimeto y alrededores.
         Permite búsqueda por nombre, filtros por categoría y
-        paginación. No requiere autenticación.
+        paginación. No requiere autenticación. Semántica (D-EF-03):
+        q es una coincidencia parcial en el nombre sin distinguir
+        mayúsculas; category es el slug de la categoría; ambos se
+        combinan con Y; orden estable por nombre e id. Una categoría
+        inexistente o una página fuera de rango devuelven data vacío.
       security: []
       parameters:
         - name: q
           in: query
-          schema: { type: string }
+          description: Texto a buscar en el nombre. Vacío equivale a no filtrar.
+          schema: { type: string, maxLength: 100 }
         - name: category
           in: query
+          description: Slug de la categoría (GET /categories).
           schema: { type: string }
         - name: page
           in: query
@@ -1143,12 +1255,7 @@ paths:
                     items:
                       $ref: "#/components/schemas/Attraction"
                   pagination:
-                    type: object
-                    properties:
-                      page: { type: integer }
-                      limit: { type: integer }
-                      total: { type: integer }
-                      total_pages: { type: integer }
+                    $ref: "#/components/schemas/Pagination"
               example:
                 data:
                   - id: "7d2e8aa0-4a73-4de1-92c5-b12e097a4121"
@@ -1177,6 +1284,104 @@ paths:
                 message: "Los parámetros de consulta no son válidos."
                 details:
                   limit: "Debe estar entre 1 y 100."
+        "500":
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: INTERNAL_ERROR
+                message: "Ocurrió un error inesperado. Inténtalo más tarde."
+
+  /categories:
+    get:
+      tags: [Attractions]
+      summary: Consultar categorías
+      description: >
+        Devuelve todas las categorías (nombre y slug), ordenadas por nombre,
+        para construir el filtro del catálogo (D-EF-04). No requiere
+        autenticación.
+      security: []
+      responses:
+        "200":
+          description: Categorías disponibles
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Category"
+              example:
+                data:
+                  - name: "Histórico"
+                    slug: "historico"
+                  - name: "Religioso"
+                    slug: "religioso"
+        "500":
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: INTERNAL_ERROR
+                message: "Ocurrió un error inesperado. Inténtalo más tarde."
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Iniciar sesión administrativa
+      description: >
+        Valida correo y contraseña de un usuario ADMIN activo y devuelve un
+        token JWT con expiración (D-EF-01, D-EF-02). Ante credenciales
+        incorrectas, usuario inexistente o desactivado responde siempre el
+        mismo 401, sin revelar si el correo existe.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+            example:
+              email: "admin@example.com"
+              password: "una-contraseña-larga"
+      responses:
+        "200":
+          description: Sesión iniciada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+              example:
+                access_token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                token_type: Bearer
+                expires_at: "2027-01-10T20:00:00Z"
+        "400":
+          description: Cuerpo inválido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: VALIDATION_ERROR
+                message: "Revisa los datos de acceso."
+                details:
+                  email: "El correo electrónico es obligatorio."
+        "401":
+          description: Credenciales no válidas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: INVALID_CREDENTIALS
+                message: "Correo o contraseña incorrectos."
         "500":
           description: Error interno del servidor
           content:
@@ -1228,6 +1433,122 @@ paths:
                 message: "Ocurrió un error inesperado. Inténtalo más tarde."
 
   /booking-requests:
+    get:
+      tags: [Booking Requests]
+      summary: Consultar solicitudes (administración)
+      description: >
+        Lista las solicitudes para la bandeja administrativa con sus datos de
+        contacto y observaciones (D-EF-02). Filtros opcionales combinables;
+        from y to se aplican a start_date de forma inclusiva. Orden por fecha
+        de creación descendente. Solo ADMIN.
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [PENDING, CONFIRMED, REJECTED]
+        - name: service_type
+          in: query
+          schema:
+            type: string
+            enum: [ACCOMMODATION, TOUR]
+        - name: from
+          in: query
+          description: Fecha mínima de start_date (inclusiva).
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          description: Fecha máxima de start_date (inclusiva). No puede ser anterior a from.
+          schema: { type: string, format: date }
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        "200":
+          description: Listado paginado de solicitudes
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, pagination]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/BookingRequestAdmin"
+                  pagination:
+                    $ref: "#/components/schemas/Pagination"
+              example:
+                data:
+                  - id: "b49ecb72-8a34-4cb2-82a9-bd2c2a9c0f31"
+                    status: PENDING
+                    service:
+                      type: ACCOMMODATION
+                      id: "8f7a2e41-1c99-4fd0-9b2c-87d9b10a6e13"
+                      name: "Hotel Crepúsculo Demo"
+                    contact_name: "Visitante de ejemplo"
+                    contact_email: "visitante@example.com"
+                    contact_phone: null
+                    start_date: "2027-01-10"
+                    end_date: "2027-01-12"
+                    people_count: 2
+                    observations: null
+                    created_at: "2026-12-14T15:00:00Z"
+                pagination:
+                  page: 1
+                  limit: 20
+                  total: 1
+                  total_pages: 1
+        "400":
+          description: Parámetros de consulta inválidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: VALIDATION_ERROR
+                message: "Los parámetros de consulta no son válidos."
+                details:
+                  to: "Debe ser igual o posterior a from."
+        "401":
+          description: Autenticación requerida
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: AUTHENTICATION_REQUIRED
+                message: "Debes iniciar sesión para realizar esta operación."
+        "403":
+          description: El usuario no tiene rol ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: FORBIDDEN
+                message: "No tienes permisos para gestionar solicitudes."
+        "500":
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: INTERNAL_ERROR
+                message: "Ocurrió un error inesperado. Inténtalo más tarde."
     post:
       tags: [Booking Requests]
       summary: Registrar solicitud de reserva

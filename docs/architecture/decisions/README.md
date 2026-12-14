@@ -20,7 +20,7 @@ Para cada ADR:
 | ADR-D02 | Backend por capas Controller → Service → Repository con PostgreSQL | Aprobada | [`ADR-D02-backend-layers.md`](ADR-D02-backend-layers.md) |
 | ADR-D03 | Infraestructura Docker + Coolify en VPS KVM 4 propio | Aprobada; no desplegada | [`ADR-D03-infrastructure.md`](ADR-D03-infrastructure.md) |
 | ADR-D04 | Organización en monorepo | Aprobada | [`ADR-D04-monorepo.md`](ADR-D04-monorepo.md) |
-| ADR-P01 | Mecanismo de autenticación | Pendiente | [`ADR-P01-authentication.md`](ADR-P01-authentication.md) |
+| ADR-P01 | Mecanismo de autenticación: JWT con expiración, bcrypt y cookie `HttpOnly` en Next.js | **Aceptada** (Entrega Final, 2026-12-14; antes pendiente) | [`ADR-P01-authentication.md`](ADR-P01-authentication.md) |
 
 ADR-D04 se incorporó por decisión del responsable del proyecto durante la planificación de esta ejecución (conflicto C2). Documenta una decisión que ya estaba aprobada en README §2.3; no es una decisión nueva.
 

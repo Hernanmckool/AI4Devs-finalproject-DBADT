@@ -153,7 +153,7 @@ Los códigos `RN-xx` son identificadores documentales de esta ejecución.
 | RN-32 | `CONFIRMED` y `REJECTED` son finales. | Confirmada | README §3.2 |
 | RN-33 | Ante resoluciones simultáneas, solo se aplica la primera válida; las demás se informan como conflicto. | Confirmada | README §5 (HU-003) |
 | RN-34 | Los errores no modifican indebidamente los datos. | Confirmada | README §5 (HU-003) |
-| RN-35 | Se audita el acceso administrativo y las operaciones sobre solicitudes. | Confirmada como requisito; el mecanismo y la persistencia están pendientes (A4) | README §2.5 |
+| RN-35 | Se audita el acceso administrativo y las operaciones sobre solicitudes. | Confirmada como requisito. **MVP final:** trazabilidad operativa básica con logs estructurados (D-EF-14); **cubierta solo de forma parcial**, porque la persistencia y la inmutabilidad siguen pendientes (A4) | README §2.5 |
 | RN-36 | Motivo de rechazo y comunicación del resultado al visitante | Pendiente: no definidos (A18) | — |
 
 ### 4.4. BF-04 — Recorridos

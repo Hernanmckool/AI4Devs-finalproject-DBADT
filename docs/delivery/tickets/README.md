@@ -2,7 +2,7 @@
 
 > **Prompt de origen:** §6, Prompt 1 — Generación de tickets técnicos bajo metodología SDD y TDD, en [`prompts.md`](../../../prompts.md).
 > **Fuente de decisiones aprobadas:** [`README.md`](../../../README.md) §6.
-> **Estado:** exactamente tres tickets **aprobados y no implementados**. Prioridad, estimación y sprint: **pendientes** (decisión C6). Ni el harness ni OpenSpec están configurados.
+> **Estado (Entrega Final):** ocho tickets. TICKET-002 implementado; TICKET-003 parcial; TICKET-001 y TICKET-004 a TICKET-008 aprobados para la Entrega Final y no implementados ([SPEC-EF-00 §7](../../specs/final-00-decisiones.md#7-tickets-de-la-entrega-final)). *Estado en la Entrega 1:* exactamente tres tickets **aprobados y no implementados**. Prioridad, estimación y sprint: **pendientes** (decisión C6). Ni el harness ni OpenSpec están configurados.
 
 **Alcance de estos tickets.** Son **tickets representativos de la primera entrega académica**: uno de frontend, uno de backend y uno de base de datos. **No constituyen el backlog completo del MVP** ni cubren todas las funcionalidades F01–F07. El trabajo que necesitará tickets posteriores se identifica en el §6, sin generarlos.
 
@@ -13,8 +13,15 @@
 | TICKET-001 — Implementación del catálogo turístico | Frontend | HU-001 | F01 | `GET /api/v1/attractions` (consumo) | [`TICKET-001.md`](TICKET-001.md) |
 | TICKET-002 — Implementación de solicitudes de reserva | Backend | HU-002 | F04 | `POST /api/v1/booking-requests` | [`TICKET-002.md`](TICKET-002.md) |
 | TICKET-003 — Implementación del modelo de datos PostgreSQL | Base de datos | Todas | F01–F07 | — | [`TICKET-003.md`](TICKET-003.md) |
+| TICKET-004 — Backend del catálogo de atractivos | Backend | HU-001 | F01 | `GET /attractions`, `GET /categories` | [`TICKET-004.md`](TICKET-004.md) |
+| TICKET-005 — Autenticación administrativa | Transversal | HU-003 | F05 | `POST /auth/login` | [`TICKET-005.md`](TICKET-005.md) |
+| TICKET-006 — Backend de gestión de solicitudes | Backend | HU-003 | F05 | `GET /booking-requests`, `PATCH /booking-requests/{id}/status` | [`TICKET-006.md`](TICKET-006.md) |
+| TICKET-007 — Panel administrativo | Frontend | HU-003 | F05 | Consumo de las tres anteriores | [`TICKET-007.md`](TICKET-007.md) |
+| TICKET-008 — Sistema de diseño y rediseño del frontend | Frontend | HU-001–003 | Presentación | — | [`TICKET-008.md`](TICKET-008.md) |
 
-HU-003 no tiene un ticket específico entre los tres aprobados (OBS-02 en [`validation-report.md`](../../user-stories/validation-report.md#5-observaciones-pendientes-de-aprobación)).
+TICKET-004 a TICKET-008 se crearon en la Entrega Final a partir de PEND-02 a PEND-06 (§7.2).
+
+*Entrega 1:* HU-003 no tenía un ticket específico entre los tres aprobados (OBS-02, resuelta en la Entrega Final con TICKET-005 a TICKET-007 en [`validation-report.md`](../../user-stories/validation-report.md#5-observaciones-pendientes-de-aprobación)).
 
 ## 2. Trazabilidad historia → spec → ticket → pruebas
 
@@ -131,3 +138,18 @@ Los tickets marcados como **pendiente** no existen todavía: se registran aquí 
 
 - **Funciona (verificado en local; ver README §2.6):** listar los alojamientos activos, elegir uno, enviar la solicitud desde Next.js, validarla en la API Go/Chi y guardarla en PostgreSQL como `PENDING`. La pantalla de confirmación muestra la referencia de la fila guardada.
 - **Queda para la entrega final:** HU-001 completa, HU-003 completa con autenticación, el formulario de tours, las 12 tablas restantes, las reglas A12, el rate limiting, CI, la cobertura y el despliegue en Coolify. Antes hacen falta decisiones humanas: priorización (C6), A1, A5, A12 y A16.
+
+### 7.4. Entrega Final: de pendientes a tickets
+
+> **Actualización 2026-12-14 (F1 de la Entrega Final).** Con las decisiones D-EF-01 a D-EF-10 aprobadas ([SPEC-EF-00](../../specs/final-00-decisiones.md)), los PEND-xx pasan a tickets numerados. El orden de fases aprobado es F0 → F1 → F3 → F4 → F5 → F6 → F7 → F2 → F8.
+
+| Pendiente (§7.2) | Ticket | Spec | Fase |
+|---|---|---|---|
+| PEND-01 — Formulario de solicitud | Implementado en la Entrega 2 (SPEC-E2-01); su presentación entra en TICKET-008. El formulario de tours sigue fuera (D-E2-10) | SPEC-EF-03 | F2 |
+| PEND-02 — `GET /attractions` | [TICKET-004](TICKET-004.md) | SPEC-EF-01 | F3 |
+| PEND-03 — `PATCH …/status` | [TICKET-006](TICKET-006.md) | SPEC-EF-02 | F6 |
+| PEND-04 — Consulta y filtrado administrativo | [TICKET-006](TICKET-006.md); contrato resuelto (A1, D-EF-02) | SPEC-EF-02 | F6 |
+| PEND-05 — Área administrativa | [TICKET-007](TICKET-007.md) | SPEC-EF-02 | F7 |
+| PEND-06 — Autenticación `ADMIN` | [TICKET-005](TICKET-005.md); mecanismo resuelto (A5, ADR-P01) | SPEC-EF-02 | F5 |
+| TICKET-001 — Catálogo (frontend) | Pruebas con Playwright en lugar de Vitest/RTL (D-EF-10) | SPEC-EF-01 | F4 |
+| TICKET-003 — Modelo de datos | Alcance del MVP: 8 de 15 tablas (D-EF-05) | SPEC-EF-01, SPEC-EF-02 | F3, F5 |

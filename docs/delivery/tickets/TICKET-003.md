@@ -1,6 +1,8 @@
 # TICKET-003 — Implementación del modelo de datos PostgreSQL
 
 > **Prompt de origen:** §6, Prompt 1, en [`prompts.md`](../../../prompts.md). **Fuente:** [`README.md`](../../../README.md) §6 (TICKET-003) y §3.
+> **Estado (Entrega Final):** **alcance del MVP reducido a 8 de 15 tablas** (D-EF-05, [SPEC-EF-00](../../specs/final-00-decisiones.md)). Se añaden `categories`, `attractions`, `attraction_categories` y `attraction_images` (migración `000002`, fase F3, [SPEC-EF-01 §5](../../specs/final-01-atractivos.md#5-modelo-de-datos-migración-000002_attractions)) y `users` (migración `000003`, fase F5, [SPEC-EF-02 §3](../../specs/final-02-administracion.md#3-autenticación)). Las 7 tablas restantes (`amenities`, `accommodation_amenities`, `accommodation_images`, `tour_categories`, `tour_images`, `travel_plans`, `travel_plan_items`) siguen en el modelo aprobado, fuera del MVP. Los criterios 1, 11 y 15 de §6 y la definición de terminado §11 se aplican a esas 8 tablas. Los seeds de atractivos son **reales y verificables** (D-EF-06), no sintéticos.
+>
 > **Estado (Entrega 2):** **parcial**. La migración `000001_booking_flow` crea 3 de las 15 tablas (`accommodations`, `tours`, `booking_requests`) con DC-04, DC-05 y DC-09 a DC-13, además de un seed sintético (D-E2-04 y D-E2-05). Las 12 tablas restantes siguen pendientes. *Estado en la Entrega 1: aprobado; no implementado.* Ticket **representativo** de la primera entrega académica; no forma parte de un backlog completo del MVP ([alcance](README.md#6-trabajo-que-requerirá-tickets-posteriores)). No existen migraciones ni esquema físico.
 
 | Campo | Valor |
@@ -112,3 +114,5 @@ GR-01, GR-02, GR-03, GR-06, GR-07, GR-11 y GR-12 ([catálogo](../../ai/sdd-harne
 ## 11. Definición de terminado
 
 Las 15 tablas y restricciones aprobadas existen en el entorno de prueba, las migraciones son reproducibles, las pruebas de integridad están en verde y existe revisión humana. **No** se declara creado el esquema físico de producción.
+
+**Definición de terminado para el MVP final (D-EF-05):** las 8 tablas del MVP y sus restricciones (DC-01 a DC-08 y DC-10 a DC-14 que les aplican) existen, `make db-reset` funciona de ida y vuelta, las pruebas de integridad (INT-A13 e INT-U01) están en verde y el responsable ha validado el contenido del seed de atractivos.

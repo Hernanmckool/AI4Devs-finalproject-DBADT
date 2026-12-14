@@ -10,6 +10,8 @@ Esta carpeta contiene la documentación técnica y funcional generada el **2026-
 
 > **Actualización Entrega 2 (2026-11-19):** existe código para un único flujo, la solicitud de reserva de un alojamiento precargado, con pruebas unitarias, de integración y E2E ejecutadas en local. Ver [`specs/entrega-2-solicitud-alojamiento.md`](specs/entrega-2-solicitud-alojamiento.md) y README §1.4 y §2.6. Para ese flujo, la etiqueta **Implementado / Verificado** se usa con la evidencia citada allí. El resto del producto mantiene los estados de esta carpeta. CI, OpenSpec y el despliegue siguen sin existir.
 
+> **Actualización Entrega Final (2026-12-14, fases F0 y F1):** entorno reproducible con puertos configurables (README §1.4) y especificaciones del MVP final: [SPEC-EF-00 — alcance y decisiones](specs/final-00-decisiones.md), [SPEC-EF-01 — atractivos](specs/final-01-atractivos.md), [SPEC-EF-02 — administración](specs/final-02-administracion.md) y [SPEC-EF-03 — diseño frontend](specs/final-03-diseno-frontend.md). Contrato ampliado a siete operaciones (tres nuevas, sin implementar), [ADR-P01](architecture/decisions/ADR-P01-authentication.md) aceptada y tickets TICKET-004 a TICKET-008. A1, A5 y A16 quedan resueltos. D-EF-11 a D-EF-16, surgidas en F1, también quedaron aprobadas al cerrar la fase.
+
 ## Convenciones de estado
 
 Criterio de estado documental aplicado en el README y en `docs/`. Esta tabla es su referencia vigente:
@@ -97,22 +99,22 @@ A1–A10 se identificaron en la planificación. A11–A20 se detectaron durante 
 
 | ID | Pendiente | Documentos afectados |
 |---|---|---|
-| A1 | Contrato de consulta y filtrado administrativo de HU-003 (no está entre los tres endpoints) | HU003, api-reference, architecture, validation-report |
+| A1 | ~~Contrato de consulta y filtrado administrativo de HU-003 (no está entre los tres endpoints)~~ **Resuelto en la Entrega Final: D-EF-02** ([SPEC-EF-00](specs/final-00-decisiones.md)) | HU003, api-reference, architecture, validation-report |
 | A2 | Filtro por "ubicación" en F02 y F03 sin campo estructurado | business-flows, ux-design, data-model |
 | A3 | Significado de "intereses" en F01 | business-flows, HU001 |
 | A4 | Mecanismo y persistencia de la auditoría de cambios de estado | security, data-model, HU003 |
-| A5 | Mecanismo de autenticación (ADR-P01) | security, ADR-P01, components, HU003 |
+| A5 | ~~Mecanismo de autenticación (ADR-P01)~~ **Resuelto en la Entrega Final: D-EF-01, ADR-P01 aceptada** ([SPEC-EF-00](specs/final-00-decisiones.md)) | security, ADR-P01, components, HU003 |
 | A6 | Tamaños de `VARCHAR`, precisión de `DECIMAL`, zona horaria de `TIMESTAMP`, valores por defecto | data-model, TICKET-003, security |
 | A7 | Funciones de `ADMIN` sobre los recorridos | business-flows, security |
 | A8 | Ambientes, dominios, backups (frecuencia y retención), RTO/RPO, rollback | deployment, ADR-D03 |
 | A9 | Priorización MoSCoW y secuencia de F01–F07 | prd |
 | A10 | Pruebas y contratos de F02, F03, F06 y F07 | testing-strategy, components, architecture |
-| A11 | Formato del número de referencia de la solicitud | business-flows, HU002, api-reference |
+| A11 | ~~Formato del número de referencia de la solicitud~~ **Resuelto en la Entrega 2: D-E2-02** (el `id` UUID) | business-flows, HU002, api-reference |
 | A12 | Fechas pasadas, antelación, máximo de personas, solicitudes duplicadas | business-flows, HU002, api-reference |
 | A13 | Uso del planificador sin cuenta (borrador no guardado) | business-flows, ux-design, prd |
 | A14 | Exposición de la API: accesible desde el navegador mediante HTTPS, o privada y consumida a través del servidor Next.js; estrategia de renderizado (CC-2) | architecture §4.1, deployment, security |
 | A15 | Mecanismo y proveedor del almacenamiento de backups fuera del VPS principal. El requisito de almacenarlos fuera está aprobado (CC-1) | deployment, ADR-D03 |
-| A16 | Semántica de `q`, `id` o `slug` en `category`, ordenación estable, filtros combinados, página o categoría fuera de rango. Requisitos previos de HU-001 (CC-3) | api-reference, HU001, TICKET-001, data-model |
+| A16 | ~~Semántica de `q`, `id` o `slug` en `category`, ordenación estable, filtros combinados, página o categoría fuera de rango. Requisitos previos de HU-001 (CC-3)~~ **Resuelto en la Entrega Final: D-EF-03** ([SPEC-EF-00](specs/final-00-decisiones.md)) | api-reference, HU001, TICKET-001, data-model |
 | A17 | Catálogo de códigos `error`; `operationId` y `license` en OpenAPI | api-reference, openapi.yaml |
 | A18 | Motivo de rechazo y comunicación del resultado al visitante | business-flows, HU003, prd |
 | A19 | Estrategia de reordenamiento frente a la unicidad de posiciones | data-model, business-flows |

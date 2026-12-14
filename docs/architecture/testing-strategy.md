@@ -62,7 +62,7 @@ flowchart TB
 | Nivel | Herramienta prevista (README §2.6) | Alcance |
 |---|---|---|
 | Unitarias de backend | `testing`, `go test` | Services con dobles de repositorio |
-| Unitarias de frontend | Vitest + React Testing Library | Componentes, estados y formularios |
+| Unitarias de frontend | Vitest + React Testing Library (**no se incorpora en el MVP**, D-EF-10) | Componentes, estados y formularios. En la Entrega Final, los estados de la UI se verifican con Playwright |
 | HTTP y contrato | `net/http/httptest` | Controllers: códigos, cuerpos y validación frente al contrato |
 | Integración | `go test` con PostgreSQL de prueba aislado | Repositories, restricciones, migraciones y concurrencia |
 | E2E | Playwright | Flujos de solicitud y de administración |
@@ -87,6 +87,8 @@ No se incorporan otras herramientas sin aprobación.
 "Por derivar" significa que las pruebas se diseñarán cuando exista una historia o un contrato aprobados. No se inventan aquí.
 
 ## 6. Matriz de trazabilidad: requisito → prueba
+
+> **Entrega Final:** la matriz operativa de HU-001 y HU-003 está en [SPEC-EF-01 §8](../specs/final-01-atractivos.md#8-pruebas) y [SPEC-EF-02 §6](../specs/final-02-administracion.md#6-pruebas). Las filas que indican Vitest/RTL se cubren con Playwright (D-EF-10).
 
 Los requisitos se definen en [`HU001.md`](../user-stories/HU001.md), [`HU002.md`](../user-stories/HU002.md) y [`HU003.md`](../user-stories/HU003.md).
 

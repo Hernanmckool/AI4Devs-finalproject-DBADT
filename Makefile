@@ -3,6 +3,9 @@
 -include .env
 export
 
+# Puerto del frontend Next.js. Se puede fijar en .env (WEB_PORT=3002) si el 3000 está ocupado.
+WEB_PORT ?= 3000
+
 COMPOSE := docker compose
 PSQL    := $(COMPOSE) exec -T db psql -v ON_ERROR_STOP=1 -U $(POSTGRES_USER) -d $(POSTGRES_DB)
 
@@ -31,11 +34,11 @@ db-reset: db-rollback db-migrate db-seed  ## Base de desarrollo desde cero (DEST
 api:              ## Arranca la API Go en API_PORT
 	cd backend && go run ./cmd/api
 
-web-prod:         ## Build de producción + next start (puerto 3000). Camino verificado para E2E
-	cd frontend && npm run build && npm start
+web-prod:         ## Build de producción + next start en WEB_PORT. Camino verificado para E2E
+	cd frontend && npm run build && npx next start -p $(WEB_PORT)
 
-web:              ## Next.js en modo desarrollo (puerto 3000); compila cada ruta en la primera visita
-	cd frontend && npm run dev
+web:              ## Next.js en modo desarrollo en WEB_PORT; compila cada ruta en la primera visita
+	cd frontend && npx next dev -p $(WEB_PORT)
 
 test-unit:        ## Pruebas unitarias Go
 	cd backend && go test ./internal/...

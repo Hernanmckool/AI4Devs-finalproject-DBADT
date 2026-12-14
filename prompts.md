@@ -1486,3 +1486,81 @@ y el acceso de LIDR-AI4Devs.
 
 - **Real:** el código de `backend/`, `frontend/`, `database/` y `tests/e2e/`; las pruebas y su resultado (README §2.6); la captura de evidencia generada por el E2E; la validación con Redocly.
 - **Previsto (no existe todavía):** harness de agentes, OpenSpec, CI con guardrails, `govulncheck`, medición de cobertura, revisión adversarial, despliegue en Coolify y backups.
+
+## 10. Entrega Final — Recuperación en macOS, plan de cierre, F0 y F1
+
+**Herramienta:** Claude Code (CLI) con el modelo Claude Opus 5.5, en modo agente sobre el repositorio local en **macOS 15 (Apple Silicon)**. **Fechas:** 2026-12-10 a 2026-12-14. Los prompts se reproducen resumidos.
+
+### Prompt 1 — Recuperar el proyecto en la Mac (2026-12-10)
+
+```text
+Necesito recuperar en esta Mac el proyecto, que desarrollé desde Windows. Clona el repositorio
+en ~/Developer, usa como base feature/entrega-2-hppy (no main), verifica que el HEAD local
+coincide con el remoto y que están README, prompts, frontend, backend y migraciones. Revisa Go,
+Node, Docker, Make y Git sin instalar nada. Identifica dependencias de rutas de Windows y la
+rama del frontend 3D, sin tocarla. Sin commits, push, ramas nuevas ni migraciones.
+```
+
+**Uso real:** clonó el repositorio, creó la rama de seguimiento y comprobó que el HEAD local y el remoto coinciden (`9408e3a`). No hay rama del frontend 3D. Los 73 archivos de texto usan LF y no hay rutas de Windows en el código. Detectó que **otro proyecto Docker ya ocupaba los puertos 5433, 8080 y 3000** y paró antes de ejecutar nada.
+
+### Prompt 2 — Ejecutar el proyecto con puertos exclusivos (2026-12-10)
+
+```text
+No detengas ni modifiques los servicios del otro proyecto. Usa PostgreSQL 5434, API 8081 y
+Next.js 3002, preferiblemente con .env. Antes de migrar, demuestra que ningún comando destructivo
+puede alcanzar otra base. Instala dependencias con npm ci y go mod download, ejecuta todas las
+pruebas y verifica el flujo de reserva. Sin commits.
+```
+
+**Uso real:** creó un `.env` local (ignorado) con los puertos aprobados. Antes de migrar comprobó el proyecto Compose, el volumen nuevo y que `localhost:5434` respondía con PostgreSQL 16 (el otro proyecto usa la 18). Resultados: unitarias OK, integración 5/5, E2E 3/3, tipado y build OK. Como el puerto 3000 estaba fijo en `package.json`, arrancó el frontend con `npx next start -p 3002` sin tocar archivos versionados.
+
+### Prompts 3 y 4 — Análisis de brechas y plan de ejecución (2026-12-10 y 2026-12-14)
+
+```text
+Crea la rama final-project-hppy desde 9408e3a. Analiza las brechas entre la Entrega 2 y la
+Entrega Final y prepara un plan para HU-001, HU-002 y HU-003 con SDD, criterios y pruebas,
+incluido WEB_PORT y el README para macOS. [...] Actúa como Tech Lead y diseñador frontend
+senior: propone además un sistema de diseño editorial moderno y un plan en fases verificables,
+sin implementar.
+```
+
+**Uso real:** creó `final-project-hppy` y propuso las fases F0–F8 y las decisiones D1–D11, con su recomendación mínima para cada una.
+
+### Prompt 5 — Aprobación de decisiones, F0 y F1 (2026-12-14)
+
+```text
+Apruebo D1 a D10 con estas precisiones: JWT con expiración, bcrypt y cookie HttpOnly; contenidos
+turísticos reales y verificables; fotografías auténticas con licencia y atribución, sin presentar
+imágenes ilustrativas como reales; Playwright sin Vitest. D11: despliegue y CI opcionales.
+Nuevo orden: F0, F1, F3, F4, F5, F6, F7, F2, F8. Implementa F0 y prepara F1 (specs, contratos,
+ADR, criterios; tokens visuales y componentes base sin rediseño). Ejecuta las validaciones y
+detente antes de F3.
+```
+
+**Uso real de la IA:**
+
+1. **F0.** `Makefile` con `WEB_PORT ?= 3000` (`make web` y `make web-prod` usan `npx next … -p $(WEB_PORT)`); `.env.example` con `WEB_PORT` y `WEB_URL` opcional; `playwright.config.ts` que usa `WEB_URL` o, si no existe, `WEB_PORT`; README §1.4 con requisitos de macOS y WSL2, tabla de puertos y cómo cambiarlos. `package.json` no cambió.
+2. **Validación de F0.** `make -n` resolvió el puerto 3002 con el `.env` local y el 3000 sin él. Con `make web-prod` en el 3002: unitarias OK, integración 5/5, E2E 3/3 (usando el valor por defecto derivado de `WEB_PORT`) y tipado OK.
+3. **F1.** Specs [SPEC-EF-00](docs/specs/final-00-decisiones.md) a [SPEC-EF-03](docs/specs/final-03-diseno-frontend.md), registro de fuentes [`attractions-sources.md`](docs/data/attractions-sources.md) (solo candidatos sin verificar), contrato ampliado a siete operaciones, ADR-P01 aceptada, HU-001 y HU-003, TICKET-001 y TICKET-003 actualizados y TICKET-004 a TICKET-008 nuevos.
+4. **Contrastes de color.** Calculó los contrastes WCAG de la paleta antes de fijarla. El acento previsto (`#E2552D`, 3,8:1) no cumple AA para texto normal, así que quedó como decorativo y los botones usan `#B83E1C` (5,6:1).
+5. **Validación de F1.** Lint con `@redocly/cli@1.25.0`: válido, 0 errores y 10 avisos de estilo del mismo tipo que en entregas anteriores. README §4 idéntico al canónico. Enlaces relativos de Markdown comprobados con un script.
+
+**Decisiones humanas** (2026-12-14): D-EF-01 a D-EF-10 aprobadas; despliegue y CI opcionales; orden de fases F0 → F1 → F3 → F4 → F5 → F6 → F7 → F2 → F8.
+
+**Propuestas nuevas de la IA:** D-EF-11 a D-EF-16 (SPEC-EF-00 §5), aprobadas en el Prompt 6.
+
+**Sin hacer, por indicación expresa:** implementación de F3 y siguientes, commits, push y Pull Request.
+
+### Prompt 6 — Aprobación de D-EF-11 a D-EF-16, cierre de F0/F1 e inicio de F3 (2026-12-14)
+
+```text
+Apruebo D-EF-11, D-EF-12, D-EF-13, D-EF-15 y D-EF-16. D-EF-14 se aprueba con ajustes: logging
+estructurado de autenticación y resoluciones con fecha, evento, resultado e identificadores, sin
+contraseñas, JWT ni datos personales innecesarios; documentar que es trazabilidad operativa básica
+y no auditoría persistente; no declarar RN-35 satisfecha por completo. Actualiza specs, ADR y
+contratos, valida, revisa el diff y haz un commit local de F0/F1 (sin push). Después inicia F3
+con SDD: investiga atractivos reales y fotos con licencia, sin inventar descripciones,
+coordenadas, autores, licencias ni fuentes. Detente antes del commit de F3.
+```
+
+**Uso real (cierre de F0/F1):** las seis decisiones se reflejaron en SPEC-EF-00 §5 (con los ajustes de D-EF-14), SPEC-EF-01, SPEC-EF-02 (nuevo §3.1 de trazabilidad y prueba INT-LOG01), ADR-P01, `openapi.yaml` y README §4, HU-003, TICKET-004 a TICKET-006, `business-flows.md` (RN-35 parcial) y `security.md` §9.

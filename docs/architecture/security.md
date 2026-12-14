@@ -56,7 +56,7 @@ Las solicitudes no se vinculan a una cuenta: `booking_requests` no tiene `user_i
 
 ## 4. Evaluación de mecanismos de autenticación
 
-**Estado: pendiente de aprobación ([ADR-P01](decisions/ADR-P01-authentication.md)).** Este análisis se elabora por primera vez en esta ejecución y no selecciona ningún mecanismo.
+**Estado: decidido en la Entrega Final.** El responsable aprobó la **alternativa B** con el token guardado en una cookie `HttpOnly` del servidor Next.js, lo que mitiga la limitación de XSS indicada en la tabla ([ADR-P01](decisions/ADR-P01-authentication.md), D-EF-01, [SPEC-EF-02 §3](../specs/final-02-administracion.md#3-autenticación)). El análisis original de la Entrega 1 se conserva a continuación.
 
 | Alternativa | Descripción | Ventajas | Limitaciones | Implicaciones |
 |---|---|---|---|---|
@@ -127,14 +127,16 @@ Las solicitudes no se vinculan a una cuenta: `booking_requests` no tiene `user_i
 | Intentos de transición inválida o `409` | Solicitud y administrador | Propuesto |
 | Intentos de autenticación fallidos reiterados | Origen y frecuencia | Aprobado como objetivo; mecanismo pendiente |
 
-**A4:** registrar la auditoría en logs estructurados o en la base de datos es una decisión pendiente. Persistirla en PostgreSQL exigiría modificar el modelo de 15 tablas, lo que requiere aprobación.
+**Entrega Final (D-EF-14):** el MVP registra estos eventos en logs estructurados de la API, sin contraseñas, tokens ni datos personales innecesarios ([SPEC-EF-02 §3.1](../specs/final-02-administracion.md#31-trazabilidad-operativa-d-ef-14)). Es trazabilidad operativa básica, no una auditoría persistente e inmutable.
+
+**A4:** la persistencia de la auditoría en la base de datos sigue pendiente. Persistirla en PostgreSQL exigiría modificar el modelo de 15 tablas, lo que requiere aprobación.
 
 ## 10. Decisiones pendientes
 
 | Código | Decisión |
 |---|---|
 | A4 | Mecanismo y persistencia de la auditoría |
-| A5 | Mecanismo de autenticación (§4) |
+| A5 | ~~Mecanismo de autenticación (§4)~~ Resuelto: D-EF-01, [ADR-P01](decisions/ADR-P01-authentication.md) aceptada |
 | A7 | Permisos de `ADMIN` sobre recorridos |
 | A14 | Exposición de la API, CORS |
 | C5 | Parámetros de rate limiting y código `429` |
