@@ -33,9 +33,9 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
   try {
     await db.connect();
     const { rows } = await db.query(
-      "SELECT to_regclass('public.booking_requests') IS NOT NULL AND to_regclass('public.attraction_images') IS NOT NULL AS ours",
+      "SELECT to_regclass('public.booking_requests') IS NOT NULL AND to_regclass('public.attraction_images') IS NOT NULL AND to_regclass('public.users') IS NOT NULL AS ours",
     );
-    if (!rows[0]?.ours) throw new Error("faltan las tablas booking_requests y attraction_images");
+    if (!rows[0]?.ours) throw new Error("faltan las tablas booking_requests, attraction_images o users (¿migraciones aplicadas?)");
   } catch (err) {
     throw new Error(
       `DATABASE_URL no apunta a la base de este proyecto: ${(err as Error).message}. Revisa POSTGRES_PORT y DATABASE_URL en .env.`,

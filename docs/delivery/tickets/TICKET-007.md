@@ -1,6 +1,6 @@
 # TICKET-007 — Panel administrativo
 
-> **Origen:** PEND-05 de [`README.md` §7.2](README.md#72-historias--tickets-accionables). **Spec:** [SPEC-EF-02 §5](../../specs/final-02-administracion.md#5-panel-f7-funcional-el-diseño-final-llega-en-f2). **Estado:** aprobado para F7; no implementado.
+> **Origen:** PEND-05 de [`README.md` §7.2](README.md#72-historias--tickets-accionables). **Spec:** [SPEC-EF-02 §5](../../specs/final-02-administracion.md#5-panel-f7-funcional-el-diseño-final-llega-en-f2). **Estado:** **implementado en F7** (2026-12-17). E2E-ADM01 a ADM05 y la cookie inválida pasan; `admin.spec.ts` se repitió 5 veces sin fallos (25/25).
 
 | Campo | Valor |
 |---|---|

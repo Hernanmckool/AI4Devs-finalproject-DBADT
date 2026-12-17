@@ -1663,3 +1663,10 @@ Commits locales por fase, sin push ni PR, sin afectar otros proyectos.
 - `BookingStatusUpdate` declara `additionalProperties: false`, así que el `PATCH` rechaza propiedades adicionales (el `POST` público sigue ignorándolas, D-E2-09).
 - **Verificación adversarial:** una mutación temporal que quitaba la condición `status = 'PENDING'` hizo fallar INT-S03, INT-S04 y el log. Se restauró el código.
 - **Error de la IA corregido antes del commit:** un comentario del OpenAPI hablaba de "ocho operaciones" cuando el contrato tiene siete.
+
+**Uso real en F7:**
+
+- Panel según SPEC-EF-02 §5: `/admin/login` (Server Action con `useActionState`), `/admin/solicitudes` (Server Component), `proxy.ts` (convención de Next.js 16 que sustituye a `middleware`, consultada en `node_modules/next/dist/docs`) y `/admin/sesion-expirada`.
+- El JWT se guarda solo en la cookie `db_admin_session` (`HttpOnly`, `SameSite=Strict`, `Secure` con HTTPS). Las llamadas a la API con el token salen únicamente del servidor Next.js.
+- **Problema detectado al revisar capturas:** en dos columnas, una tarjeta con el detalle abierto estiraba a su vecina. Se corrigió con `align-items: start`. Unas primeras capturas salieron en blanco porque React revela los límites de Suspense con un pequeño retraso; el script de capturas ahora espera al contenido (los E2E ya lo hacían).
+- Desviación documentada en la spec: tarjetas en lugar de tabla, para que la bandeja no necesite desplazamiento horizontal a 360 px.

@@ -10,7 +10,7 @@ import type {
 // En el servidor (Server Components) se llama directo a la API; en el navegador
 // se usa la ruta relativa que Next.js reenvía (D-E2-03). Sin valor por defecto:
 // API_URL es obligatoria (ver next.config.ts).
-function baseUrl(): string {
+export function baseUrl(): string {
   if (typeof window === "undefined") {
     const url = process.env.API_URL?.trim();
     if (!url) throw new Error("API_URL no está definida (ver .env.example)");

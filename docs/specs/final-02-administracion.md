@@ -1,6 +1,6 @@
 # SPEC-EF-02 — Autenticación y gestión administrativa de solicitudes (HU-003)
 
-> **Estado:** spec de F1, aprobada. **§3 (autenticación) implementada en F5** (2026-12-17): migración `000003_users`, `cmd/create-admin`, login, `RequireAdmin` y log JSON. **§4 implementada en F6** (bandeja y resolución atómica). §5 (F7) se implementa a continuación. Decisiones en [SPEC-EF-00](final-00-decisiones.md).
+> **Estado:** spec de F1, aprobada. **§3 (autenticación) implementada en F5** (2026-12-17): migración `000003_users`, `cmd/create-admin`, login, `RequireAdmin` y log JSON. **§4 implementada en F6** (bandeja y resolución atómica). **§5 implementada en F7** (panel, ver la nota de §5). Decisiones en [SPEC-EF-00](final-00-decisiones.md).
 > **Historia:** [HU-003](../user-stories/HU003.md) · **Tickets:** [TICKET-005](../delivery/tickets/TICKET-005.md) (autenticación), [TICKET-006](../delivery/tickets/TICKET-006.md) (backend de solicitudes), [TICKET-007](../delivery/tickets/TICKET-007.md) (panel), [TICKET-003](../delivery/tickets/TICKET-003.md) (tabla `users`) · **Fases:** F5, F6, F7. **ADR:** [ADR-P01](../architecture/decisions/ADR-P01-authentication.md).
 
 ## 1. Flujo cubierto
@@ -86,6 +86,12 @@ Fuente canónica: [`openapi.yaml`](../api/openapi.yaml), sincronizado con README
 |---|---|
 | `/admin/login` | Formulario de correo y contraseña (Server Action). Error genérico en `401` |
 | `/admin/solicitudes` | Filtros (`GET`), tabla con estado como texto e indicador (no solo color), paginación, detalle desplegable (`<details>`) con contacto y observaciones, botones "Confirmar" y "Rechazar" solo en `PENDING`, y "Cerrar sesión" |
+
+**Nota de implementación (F7):**
+
+- La bandeja usa una **lista de tarjetas** (`article` con el nombre del contacto como título) en lugar de una tabla: cada solicitud tiene ocho datos y un detalle desplegable, y una tabla no cabía a 360 px sin desplazamiento horizontal. El estado sigue mostrándose como texto y con un símbolo propio (●, ✓, ✕), no solo con color.
+- Confirmar y rechazar son formularios con Server Actions que, tras la llamada, redirigen a la misma vista con un aviso validado (`aviso`, `ref`, `actual`). Así funcionan sin JavaScript y el `409` muestra el estado real.
+- Un `401`/`403` de la API durante el renderizado pasa por `/admin/sesion-expirada` (Route Handler), que borra la cookie, porque un Server Component no puede modificar cookies.
 
 - `src/proxy.ts` redirige `/admin/*` (salvo `/admin/login`) al login si no hay cookie.
 - Si la API responde `401` (token caducado o cuenta desactivada), se borra la cookie y se redirige al login.
