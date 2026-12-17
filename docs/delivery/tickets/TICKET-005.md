@@ -1,6 +1,6 @@
 # TICKET-005 — Autenticación administrativa
 
-> **Origen:** PEND-06 de [`README.md` §7.2](README.md#72-historias--tickets-accionables); D-EF-01 y [ADR-P01](../../architecture/decisions/ADR-P01-authentication.md). **Spec:** [SPEC-EF-02 §3](../../specs/final-02-administracion.md#3-autenticación). **Estado:** aprobado para F5; no implementado.
+> **Origen:** PEND-06 de [`README.md` §7.2](README.md#72-historias--tickets-accionables); D-EF-01 y [ADR-P01](../../architecture/decisions/ADR-P01-authentication.md). **Spec:** [SPEC-EF-02 §3](../../specs/final-02-administracion.md#3-autenticación). **Estado:** **implementado en F5** (2026-12-17). Pruebas: UNIT-L01, UNIT-M01–M04, configuración (D-EF-15), alta de ADMIN, INT-U01, INT-L01, INT-L02, INT-M01, INT-M02 e INT-LOG01 (parte de autenticación). `govulncheck` se ejecuta en F8.
 
 | Campo | Valor |
 |---|---|

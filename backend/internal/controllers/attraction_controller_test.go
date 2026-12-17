@@ -26,11 +26,11 @@ func (f *fakeAttractionRepo) ListCategories(context.Context) ([]models.Category,
 }
 
 func newAttractionServer(repo *fakeAttractionRepo) http.Handler {
-	return controllers.NewRouter(
-		controllers.NewBookingController(services.NewBookingService(&fakeRepo{})),
-		controllers.NewAccommodationController(noAccommodations{}),
-		controllers.NewAttractionController(services.NewAttractionService(repo)),
-	)
+	return controllers.NewRouter(withAuth(controllers.Routes{
+		Bookings:       controllers.NewBookingController(services.NewBookingService(&fakeRepo{})),
+		Accommodations: controllers.NewAccommodationController(noAccommodations{}),
+		Attractions:    controllers.NewAttractionController(services.NewAttractionService(repo)),
+	}))
 }
 
 func get(t *testing.T, h http.Handler, target string) (*httptest.ResponseRecorder, map[string]any) {

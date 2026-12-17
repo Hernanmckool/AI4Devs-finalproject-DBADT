@@ -258,12 +258,20 @@ make db-migrate   # aplica database/migrations/*.up.sql en orden
 make db-seed      # carga database/seeds/*.sql (sintéticos, idempotente)
 ```
 
+Cuenta de administración (HU-003). No hay registro público: completa `ADMIN_EMAIL` y `ADMIN_PASSWORD` (≥ 12 caracteres) en `.env` y ejecuta:
+
+```bash
+make admin-create # crea el ADMIN con bcrypt; si el correo ya existe, falla sin modificarlo
+```
+
 El seed crea dos alojamientos activos (*Hotel Crepúsculo Demo*, *Posada Cardenalito Demo*), uno inactivo y un tour. Todos son ficticios. Para volver a empezar: `make db-reset`, que es **destructivo** porque ejecuta los `*.down.sql`.
 
 #### 3. API Go (terminal 1)
 
 ```bash
-make api          # cd backend && go run ./cmd/api  (lee DATABASE_URL y API_PORT de .env)
+# .env necesita AUTH_SECRET (≥ 32 bytes; sin ella la API no arranca, D-EF-15):
+#   openssl rand -base64 48   → pégalo en AUTH_SECRET=
+make api          # cd backend && go run ./cmd/api  (lee DATABASE_URL, API_PORT y AUTH_SECRET de .env)
 curl -s localhost:8080/healthz                     # {"status":"ok"}  (usa tu API_PORT)
 curl -s localhost:8080/api/v1/accommodations       # 2 alojamientos activos
 ```

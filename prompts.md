@@ -1637,3 +1637,21 @@ número exacto de E2E, verifica que reservas no cambia y vuelve a ejecutar typec
 - `tests/e2e/global-setup.ts` comprueba, solo leyendo, que el frontend y la base son los de este proyecto antes de ejecutar ningún test.
 - Un primer intento falló porque el `export` global del `Makefile` también exportaba la macro `require`; se corrigió con `unexport`.
 - **Resultados:** `make test-e2e` da 12 pasados y 1 omitido (E2E-A05); con `E2E_API_DOWN_URL` pasan los 13. La reserva del E2E se guardó en la base del proyecto.
+
+### Prompt 10 — Ejecución autónoma de F4 a F8 (2026-12-17)
+
+```text
+Completar hoy la entrega: cerrar F4 con evidencias y commit; F5 autenticación ADMIN
+(JWT HS256 8 h, bcrypt, AUTH_SECRET obligatorio, middleware con rol y estado activo,
+cookie HttpOnly, logs sin secretos); F6 bandeja y resolución atómica con 409; F7 panel
+/admin/login y /admin/solicitudes; F2 rediseño editorial; F8 certificación y documentación.
+Commits locales por fase, sin push ni PR, sin afectar otros proyectos.
+```
+
+**Uso real en F5:**
+
+- Implementación según SPEC-EF-02 §3 y ADR-P01, sin cambiar el contrato: migración `000003_users`, `UserRepository`, `AuthService` (login y `Authorize`), `AccountService` (`create-admin`), `AuthController.Login` y `RequireAdmin`.
+- Log JSON con `log/slog`; el `middleware.Logger` de Chi (texto) se sustituyó por uno JSON que registra la ruta sin query.
+- **Error detectado por la IA:** una aserción del test de log suponía dos campos JSON contiguos (`result` y `reason`) y entre ellos estaba `request_id`; se corrigió la prueba, no el código.
+- **Error de configuración detectado:** `ADMIN_NAME` con un espacio sin comillas rompía `set -a; . ./.env`. Se usa un valor sin espacios y `.env.example` lo advierte.
+- Decisión conservadora: el login solo emite token a cuentas `ADMIN` activas; un `TOURIST` recibe el mismo `401` genérico. El `403` se aplica a un token válido cuyo usuario ya no es `ADMIN` en la base (D-EF-13).

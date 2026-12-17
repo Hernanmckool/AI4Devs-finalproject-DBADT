@@ -17,6 +17,8 @@ import (
 )
 
 func main() {
+	// D-EF-14: log estructurado JSON en la salida estándar.
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
 	if err := run(); err != nil {
 		slog.Error("api stopped", "err", err)
 		os.Exit(1)
@@ -41,9 +43,13 @@ func run() error {
 		return err
 	}
 
+	handler, err := app.NewHandler(pool, app.Options{AuthSecret: cfg.AuthSecret, Logger: slog.Default()})
+	if err != nil {
+		return err
+	}
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,
-		Handler:           app.NewHandler(pool),
+		Handler:           handler,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

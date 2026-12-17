@@ -3,6 +3,7 @@
 package app
 
 import (
+	"log/slog"
 	"net/http"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -12,13 +13,28 @@ import (
 	"github.com/Hernanmckool/AI4Devs-finalproject-DBADT/backend/internal/services"
 )
 
-func NewHandler(pool *pgxpool.Pool) http.Handler {
-	bookingSvc := services.NewBookingService(repositories.NewBookingRepository(pool))
-	accSvc := services.NewAccommodationService(repositories.NewAccommodationRepository(pool))
-	attrSvc := services.NewAttractionService(repositories.NewAttractionRepository(pool))
-	return controllers.NewRouter(
-		controllers.NewBookingController(bookingSvc),
-		controllers.NewAccommodationController(accSvc),
-		controllers.NewAttractionController(attrSvc),
-	)
+// Options configura lo que no sale de la base: el secreto de firma (D-EF-15)
+// y el logger estructurado (D-EF-14).
+type Options struct {
+	AuthSecret []byte
+	Logger     *slog.Logger
+}
+
+// NewHandler falla si el secreto no cumple D-EF-15.
+func NewHandler(pool *pgxpool.Pool, opt Options) (http.Handler, error) {
+	authSvc, err := services.NewAuthService(repositories.NewUserRepository(pool), opt.AuthSecret)
+	if err != nil {
+		return nil, err
+	}
+	log := opt.Logger
+	if log == nil {
+		log = slog.Default()
+	}
+	return controllers.NewRouter(controllers.Routes{
+		Bookings:       controllers.NewBookingController(services.NewBookingService(repositories.NewBookingRepository(pool))),
+		Accommodations: controllers.NewAccommodationController(services.NewAccommodationService(repositories.NewAccommodationRepository(pool))),
+		Attractions:    controllers.NewAttractionController(services.NewAttractionService(repositories.NewAttractionRepository(pool))),
+		Auth:           controllers.NewAuthController(authSvc, log),
+		Logger:         log,
+	}), nil
 }

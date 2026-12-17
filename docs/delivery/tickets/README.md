@@ -2,7 +2,7 @@
 
 > **Prompt de origen:** §6, Prompt 1 — Generación de tickets técnicos bajo metodología SDD y TDD, en [`prompts.md`](../../../prompts.md).
 > **Fuente de decisiones aprobadas:** [`README.md`](../../../README.md) §6.
-> **Estado (Entrega Final):** ocho tickets. TICKET-002 implementado; TICKET-003 parcial (migraciones `000001` y `000002`); TICKET-004 implementado en F3; TICKET-001 implementado en F4; TICKET-005 a TICKET-008 aprobados para la Entrega Final y no implementados ([SPEC-EF-00 §7](../../specs/final-00-decisiones.md#7-tickets-de-la-entrega-final)). *Estado en la Entrega 1:* exactamente tres tickets **aprobados y no implementados**. Prioridad, estimación y sprint: **pendientes** (decisión C6). Ni el harness ni OpenSpec están configurados.
+> **Estado (Entrega Final):** ocho tickets. TICKET-002 implementado; TICKET-003 parcial (migraciones `000001` y `000002`); TICKET-004 implementado en F3; TICKET-001 implementado en F4; TICKET-005 implementado en F5; TICKET-006 a TICKET-008 aprobados para la Entrega Final ([SPEC-EF-00 §7](../../specs/final-00-decisiones.md#7-tickets-de-la-entrega-final)). *Estado en la Entrega 1:* exactamente tres tickets **aprobados y no implementados**. Prioridad, estimación y sprint: **pendientes** (decisión C6). Ni el harness ni OpenSpec están configurados.
 
 **Alcance de estos tickets.** Son **tickets representativos de la primera entrega académica**: uno de frontend, uno de backend y uno de base de datos. **No constituyen el backlog completo del MVP** ni cubren todas las funcionalidades F01–F07. El trabajo que necesitará tickets posteriores se identifica en el §6, sin generarlos.
 

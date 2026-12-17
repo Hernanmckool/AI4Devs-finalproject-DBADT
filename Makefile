@@ -5,14 +5,14 @@ export
 
 # Variables obligatorias, sin valores supuestos: un puerto por defecto podría ser
 # el servicio de otro proyecto. $(call require,VAR) detiene make con un mensaje claro.
-require = $(if $(strip $($(1))),,$(error Falta $(1). Copia .env.example a .env (cp .env.example .env) y revisa sus puertos))
+require = $(if $(strip $($(1))),,$(error Falta $(1). Copia .env.example a .env (cp .env.example .env) y complétalo))
 # No se exporta: con `export` global, make la expandiría sin argumentos en cada receta.
 unexport require
 
 COMPOSE := docker compose
 PSQL    := $(COMPOSE) exec -T db psql -v ON_ERROR_STOP=1 -U $(POSTGRES_USER) -d $(POSTGRES_DB)
 
-.PHONY: db-up db-down db-migrate db-rollback db-seed db-reset api web web-prod test-unit test-integration test-e2e
+.PHONY: db-up db-down db-migrate db-rollback db-seed db-reset api admin-create web web-prod test-unit test-integration test-e2e
 
 db-up:            ## Arranca PostgreSQL y espera a que esté sano
 	$(COMPOSE) up -d --wait db
@@ -34,9 +34,13 @@ db-seed:          ## Carga los datos sintéticos (idempotente)
 
 db-reset: db-rollback db-migrate db-seed  ## Base de desarrollo desde cero (DESTRUCTIVO)
 
-api:              ## Arranca la API Go en API_PORT
-	$(call require,DATABASE_URL)$(call require,API_PORT)
+api:              ## Arranca la API Go en API_PORT (exige AUTH_SECRET, D-EF-15)
+	$(call require,DATABASE_URL)$(call require,API_PORT)$(call require,AUTH_SECRET)
 	cd backend && go run ./cmd/api
+
+admin-create:     ## Crea la cuenta ADMIN con ADMIN_NAME, ADMIN_EMAIL y ADMIN_PASSWORD de .env
+	$(call require,DATABASE_URL)$(call require,ADMIN_EMAIL)$(call require,ADMIN_PASSWORD)
+	cd backend && go run ./cmd/create-admin
 
 web-prod:         ## Build de producción + next start en WEB_PORT. Camino verificado para E2E
 	$(call require,API_URL)$(call require,WEB_PORT)

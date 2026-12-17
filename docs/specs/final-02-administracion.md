@@ -1,6 +1,6 @@
 # SPEC-EF-02 — Autenticación y gestión administrativa de solicitudes (HU-003)
 
-> **Estado:** spec de F1, **pendiente de revisión** antes de F5. Decisiones en [SPEC-EF-00](final-00-decisiones.md).
+> **Estado:** spec de F1, aprobada. **§3 (autenticación) implementada en F5** (2026-12-17): migración `000003_users`, `cmd/create-admin`, login, `RequireAdmin` y log JSON. §4 (F6) y §5 (F7) se implementan a continuación. Decisiones en [SPEC-EF-00](final-00-decisiones.md).
 > **Historia:** [HU-003](../user-stories/HU003.md) · **Tickets:** [TICKET-005](../delivery/tickets/TICKET-005.md) (autenticación), [TICKET-006](../delivery/tickets/TICKET-006.md) (backend de solicitudes), [TICKET-007](../delivery/tickets/TICKET-007.md) (panel), [TICKET-003](../delivery/tickets/TICKET-003.md) (tabla `users`) · **Fases:** F5, F6, F7. **ADR:** [ADR-P01](../architecture/decisions/ADR-P01-authentication.md).
 
 ## 1. Flujo cubierto

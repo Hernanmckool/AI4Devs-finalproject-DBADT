@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"log/slog"
 	"net/http"
 	"time"
 
@@ -8,11 +9,20 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 )
 
-// NewRouter monta las rutas implementadas (SPEC-E2-01 y SPEC-EF-01).
-func NewRouter(bookings *BookingController, accommodations *AccommodationController, attractions *AttractionController) http.Handler {
+// Routes agrupa los controladores que monta NewRouter.
+type Routes struct {
+	Bookings       *BookingController
+	Accommodations *AccommodationController
+	Attractions    *AttractionController
+	Auth           *AuthController
+	Logger         *slog.Logger
+}
+
+// NewRouter monta las rutas implementadas (SPEC-E2-01, SPEC-EF-01 y SPEC-EF-02).
+func NewRouter(rt Routes) http.Handler {
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
-	r.Use(middleware.Logger) // registra método, ruta y estado; nunca el cuerpo
+	r.Use(requestLogger(rt.Logger)) // JSON: método, ruta, estado; nunca cabeceras ni cuerpo
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.Timeout(10 * time.Second))
 
@@ -21,10 +31,11 @@ func NewRouter(bookings *BookingController, accommodations *AccommodationControl
 	})
 
 	r.Route("/api/v1", func(r chi.Router) {
-		r.Get("/accommodations", accommodations.List)
-		r.Get("/attractions", attractions.List)
-		r.Get("/categories", attractions.ListCategories)
-		r.Post("/booking-requests", bookings.Create)
+		r.Get("/accommodations", rt.Accommodations.List)
+		r.Get("/attractions", rt.Attractions.List)
+		r.Get("/categories", rt.Attractions.ListCategories)
+		r.Post("/booking-requests", rt.Bookings.Create)
+		r.Post("/auth/login", rt.Auth.Login)
 	})
 	return r
 }

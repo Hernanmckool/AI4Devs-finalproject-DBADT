@@ -5,6 +5,7 @@ package integration
 
 import (
 	"context"
+	"crypto/rand"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -20,6 +21,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/Hernanmckool/AI4Devs-finalproject-DBADT/backend/internal/app"
+	"log/slog"
 )
 
 const (
@@ -31,6 +33,10 @@ const (
 var (
 	pool *pgxpool.Pool
 	api  *httptest.Server
+	// authSecret se genera en cada ejecución; nunca se versiona (D-EF-15).
+	authSecret = make([]byte, 48)
+	// apiLogs captura el log JSON de la API para INT-LOG01 (D-EF-14).
+	apiLogs = &logBuffer{}
 )
 
 func TestMain(m *testing.M) {
@@ -57,7 +63,16 @@ func TestMain(m *testing.M) {
 		fmt.Println("seeds:", err)
 		os.Exit(1)
 	}
-	api = httptest.NewServer(app.NewHandler(pool))
+	if _, err := rand.Read(authSecret); err != nil {
+		fmt.Println("setup:", err)
+		os.Exit(1)
+	}
+	handler, err := app.NewHandler(pool, app.Options{AuthSecret: authSecret, Logger: slog.New(slog.NewJSONHandler(apiLogs, nil))})
+	if err != nil {
+		fmt.Println("setup:", err)
+		os.Exit(1)
+	}
+	api = httptest.NewServer(handler)
 
 	code := m.Run()
 	api.Close()

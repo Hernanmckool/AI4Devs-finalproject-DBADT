@@ -35,11 +35,11 @@ type noAccommodations struct{}
 func (noAccommodations) ListActive(context.Context) ([]models.Accommodation, error) { return nil, nil }
 
 func newServer(repo *fakeRepo) http.Handler {
-	return controllers.NewRouter(
-		controllers.NewBookingController(services.NewBookingService(repo)),
-		controllers.NewAccommodationController(noAccommodations{}),
-		controllers.NewAttractionController(services.NewAttractionService(&fakeAttractionRepo{})),
-	)
+	return controllers.NewRouter(withAuth(controllers.Routes{
+		Bookings:       controllers.NewBookingController(services.NewBookingService(repo)),
+		Accommodations: controllers.NewAccommodationController(noAccommodations{}),
+		Attractions:    controllers.NewAttractionController(services.NewAttractionService(&fakeAttractionRepo{})),
+	}))
 }
 
 func post(t *testing.T, h http.Handler, body string) (*httptest.ResponseRecorder, map[string]any) {
