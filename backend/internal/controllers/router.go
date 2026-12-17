@@ -8,8 +8,8 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 )
 
-// NewRouter monta solo las rutas de este corte (SPEC-E2-01).
-func NewRouter(bookings *BookingController, accommodations *AccommodationController) http.Handler {
+// NewRouter monta las rutas implementadas (SPEC-E2-01 y SPEC-EF-01).
+func NewRouter(bookings *BookingController, accommodations *AccommodationController, attractions *AttractionController) http.Handler {
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
 	r.Use(middleware.Logger) // registra método, ruta y estado; nunca el cuerpo
@@ -22,6 +22,8 @@ func NewRouter(bookings *BookingController, accommodations *AccommodationControl
 
 	r.Route("/api/v1", func(r chi.Router) {
 		r.Get("/accommodations", accommodations.List)
+		r.Get("/attractions", attractions.List)
+		r.Get("/categories", attractions.ListCategories)
 		r.Post("/booking-requests", bookings.Create)
 	})
 	return r

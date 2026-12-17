@@ -38,6 +38,7 @@ func newServer(repo *fakeRepo) http.Handler {
 	return controllers.NewRouter(
 		controllers.NewBookingController(services.NewBookingService(repo)),
 		controllers.NewAccommodationController(noAccommodations{}),
+		controllers.NewAttractionController(services.NewAttractionService(&fakeAttractionRepo{})),
 	)
 }
 

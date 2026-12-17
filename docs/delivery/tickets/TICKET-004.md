@@ -1,6 +1,6 @@
 # TICKET-004 — Backend del catálogo de atractivos
 
-> **Origen:** PEND-02 de [`README.md` §7.2](README.md#72-historias--tickets-accionables); decisión D-EF-03 y D-EF-04 en [SPEC-EF-00](../../specs/final-00-decisiones.md). **Spec:** [SPEC-EF-01](../../specs/final-01-atractivos.md). **Estado:** aprobado para F3; no implementado.
+> **Origen:** PEND-02 de [`README.md` §7.2](README.md#72-historias--tickets-accionables); decisión D-EF-03 y D-EF-04 en [SPEC-EF-00](../../specs/final-00-decisiones.md). **Spec:** [SPEC-EF-01](../../specs/final-01-atractivos.md). **Estado:** implementado en F3 y revisado (2026-12-17); commit local autorizado.
 
 | Campo | Valor |
 |---|---|
@@ -27,10 +27,10 @@ Implementar en Go/Chi, con las capas Controller → Service → Repository, las 
 | ID | Fase | Tarea | Evidencia |
 |---|---|---|---|
 | T4-01 | Spec | Aprobación de SPEC-EF-01 y de D-EF-11/D-EF-12: **hecha** el 2026-12-14 | Registro en `prompts.md` §10 |
-| T4-02 | RED | UNIT-A01 e INT-A01 a INT-A13 escritas y fallando | Salida del fallo esperado |
-| T4-03 | GREEN | Migración `000002` (up/down) y seed con fuentes en `attractions-sources.md` | `make db-reset` sin errores |
-| T4-04 | GREEN | Repository, Service y Controller; rutas en `router.go` | Suites en verde |
-| T4-05 | Verificación | Respuesta real contrastada con `openapi.yaml` | `curl` y diff de campos |
+| T4-02 | RED | UNIT-A01 e INT-A01 a INT-A14 escritas y fallando: **hecha** (no compila / `relation "attractions" does not exist`) | Salida del fallo esperado |
+| T4-03 | GREEN | Migración `000002` (up/down) y seed con fuentes en `attractions-sources.md` | `make db-reset` sin errores: **hecha** (rollback → 0 tablas; migrate + seed; seed idempotente) |
+| T4-04 | GREEN | Repository, Service y Controller; rutas en `router.go` | Suites en verde: **hecha** (unitarias, 17 de integración, 3 E2E) |
+| T4-05 | Verificación | Respuesta real contrastada con `openapi.yaml` | `curl` y diff de campos: **hecha** |
 
 ## 4. Criterios de aceptación
 

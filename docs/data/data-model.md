@@ -2,7 +2,7 @@
 
 > **Prompt de origen:** §3, Prompt 1 — Diseño del modelo de datos relacional, en [`prompts.md`](../../prompts.md).
 > **Fuente de decisiones aprobadas:** [`README.md`](../../README.md) §3.1 y §3.2; restricciones de TICKET-003 (README §6).
-> **Estado del documento:** modelo conceptual y restricciones **aprobados**; esquema físico y migraciones **no implementados**. No contiene DDL ejecutado ni migraciones SQL.
+> **Estado del documento:** modelo conceptual y restricciones **aprobados**. Implementadas: `accommodations`, `tours` y `booking_requests` (`database/migrations/000001_booking_flow`) y `categories`, `attractions`, `attraction_categories` y `attraction_images` (`000002_attractions`, SPEC-EF-01 §5). El resto del esquema no está implementado; este documento no contiene DDL.
 
 Este documento es la referencia principal de **restricciones físicas, índices y estrategia de migraciones**.
 
@@ -218,6 +218,9 @@ El catálogo de categorías es compartido por atractivos y tours.
 | `image_url` | VARCHAR | Sí | — | Aprobado |
 | `is_primary` | BOOLEAN | Implícita | Como máximo una `true` por atractivo (índice único parcial) | Aprobado |
 | `display_order` | INTEGER | Implícita | No negativo | Aprobado |
+| `author` | VARCHAR(200) | No | Autor de la fotografía (D-EF-12) | Implementado en `000002` |
+| `license` | VARCHAR(100) | No | Licencia, p. ej. `CC BY-SA 4.0` (D-EF-12) | Implementado en `000002` |
+| `source_url` | VARCHAR(500) | No | Página de origen de la fotografía (D-EF-12) | Implementado en `000002` |
 
 ### 3.6. `accommodations`
 

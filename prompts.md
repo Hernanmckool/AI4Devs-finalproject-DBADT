@@ -1564,3 +1564,29 @@ coordenadas, autores, licencias ni fuentes. Detente antes del commit de F3.
 ```
 
 **Uso real (cierre de F0/F1):** las seis decisiones se reflejaron en SPEC-EF-00 §5 (con los ajustes de D-EF-14), SPEC-EF-01, SPEC-EF-02 (nuevo §3.1 de trazabilidad y prueba INT-LOG01), ADR-P01, `openapi.yaml` y README §4, HU-003, TICKET-004 a TICKET-006, `business-flows.md` (RN-35 parcial) y `security.md` §9.
+
+**Uso real (F3, HU-001 backend):**
+
+- Se escribieron primero las pruebas: UNIT-A01 (y dos más de normalización y paginación) e INT-A01 a INT-A14. Fallaron como se esperaba: el paquete de controladores no compilaba y la integración respondía `relation "attractions" does not exist`.
+- Se implementaron la migración `000002_attractions` (up/down), el seed `002_attractions.sql` y el flujo Controller → Service → Repository para `GET /attractions` y `GET /categories`.
+- El contenido se investigó en Wikipedia en español (revisiones fijadas por `oldid`) y Wikimedia Commons. La revisión visual descartó dos fotos que no mostraban el lugar.
+- Se cargaron 11 atractivos reales y 10 fotos CC BY-SA con su atribución. Gastronómico queda vacío y Bararida sin foto; no se inventó contenido.
+- Todas las suites quedaron en verde y se comprobó la reversión de la migración. El commit de F3 queda **pendiente de la revisión del responsable**.
+
+### Prompt 7 — Revisión final adversarial de F3 y preparación de F4 (2026-12-17)
+
+```text
+Apruebo funcionalmente el backend de atractivos. Antes del commit, haz una revisión final
+adversarial limitada a F3: código (capas, errores, SQL parametrizado, paginación estable, sin
+N+1, coherencia con las specs, reservas intactas), contenido turístico contra sus fuentes,
+licencias de cada foto en Commons y metadatos para los créditos de F4, pruebas, contrato, lint,
+Git y secretos, sin resetear la base de desarrollo. Si todo está bien, haz el commit local de F3
+(sin push ni PR) y presenta el plan de componentes de F4 sin empezarlo.
+```
+
+**Uso real:**
+
+- **Problema encontrado y corregido:** un `q` o `category` con byte nulo o UTF-8 inválido producía un `500`, porque PostgreSQL rechaza ese texto. Ahora el Service lo valida y responde `400`. Se siguió el ciclo RED → GREEN con 4 casos nuevos en UNIT-A01 y la regla quedó en SPEC-EF-01 §3.
+- **Contenido:** las descripciones se volvieron a contrastar con sus fuentes y no requirieron cambios.
+- **Fotos:** las 10 licencias se volvieron a consultar en la API de Commons y coinciden. Se añadió `CREDITOS.md` junto a las fotos.
+- **Migración:** la reversión se comprobó solo en `descubre_test`.

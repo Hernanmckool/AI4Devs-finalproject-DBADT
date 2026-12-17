@@ -15,8 +15,10 @@ import (
 func NewHandler(pool *pgxpool.Pool) http.Handler {
 	bookingSvc := services.NewBookingService(repositories.NewBookingRepository(pool))
 	accSvc := services.NewAccommodationService(repositories.NewAccommodationRepository(pool))
+	attrSvc := services.NewAttractionService(repositories.NewAttractionRepository(pool))
 	return controllers.NewRouter(
 		controllers.NewBookingController(bookingSvc),
 		controllers.NewAccommodationController(accSvc),
+		controllers.NewAttractionController(attrSvc),
 	)
 }

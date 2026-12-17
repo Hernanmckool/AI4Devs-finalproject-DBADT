@@ -1,6 +1,6 @@
 # SPEC-EF-01 — Catálogo de atractivos (HU-001)
 
-> **Estado:** spec de F1, **pendiente de revisión** antes de F3. Decisiones en [SPEC-EF-00](final-00-decisiones.md).
+> **Estado:** aprobada en F1; **implementada en F3** (2026-12-14), pendiente de revisión del responsable antes del commit. Decisiones en [SPEC-EF-00](final-00-decisiones.md).
 > **Historia:** [HU-001](../user-stories/HU001.md) · **Tickets:** [TICKET-004](../delivery/tickets/TICKET-004.md) (backend), [TICKET-001](../delivery/tickets/TICKET-001.md) (frontend), [TICKET-003](../delivery/tickets/TICKET-003.md) (datos) · **Fases:** F3 (backend y datos), F4 (frontend).
 
 ## 1. Flujo cubierto
@@ -36,6 +36,7 @@ Aprobada como D-EF-03.
 |---|---|
 | `q` | Se recortan los espacios. Vacío = sin filtro. Máximo 100 caracteres. Coincidencia parcial en `attractions.name` con `ILIKE '%' \|\| q \|\| '%'`, escapando `\`, `%` y `_`. No ignora tildes (D-EF-16) |
 | `category` | `slug` de `categories`. Vacío = sin filtro. Un slug inexistente no es un error: devuelve `data: []` |
+| Texto válido | `q` y `category` deben ser UTF-8 válido y sin byte nulo; si no, `400` con «Contiene caracteres no válidos.» en `details` (añadido en la revisión de F3: PostgreSQL rechaza esos textos y la petición acababa en `500`) |
 | `page`, `limit` | Enteros. `page` ≥ 1; `limit` entre 1 y 100. Una página posterior a la última devuelve `data: []` con el `total` real |
 | Orden | `name ASC, id ASC`, estable entre páginas |
 | Combinación | `q` Y `category` |
@@ -54,11 +55,17 @@ Se ajusta al diccionario de [`data-model.md`](../data/data-model.md) §3.2–3.5
 | Tabla | Columnas | Restricciones e índices |
 |---|---|---|
 | `categories` | `id UUID PK DEFAULT gen_random_uuid()`, `name VARCHAR(100) NOT NULL`, `slug VARCHAR(100) NOT NULL` | DC-03 `UNIQUE (slug)` (IX-02) |
-| `attractions` | `id`, `name VARCHAR(200) NOT NULL`, `description TEXT`, `location VARCHAR(300)`, `latitude NUMERIC(9,6)`, `longitude NUMERIC(9,6)`, `is_active BOOLEAN NOT NULL DEFAULT true` | DC-04 rangos de coordenadas. IX-13: índice parcial `(name) WHERE is_active` |
+| `attractions` | `id`, `name VARCHAR(200) NOT NULL`, `description TEXT NOT NULL`, `location VARCHAR(300) NOT NULL`, `latitude NUMERIC(9,6)`, `longitude NUMERIC(9,6)`, `is_active BOOLEAN NOT NULL DEFAULT true` | DC-04 rangos de coordenadas. IX-13: índice parcial `(name, id) WHERE is_active` |
 | `attraction_categories` | `attraction_id UUID FK`, `category_id UUID FK` | DC-06 PK compuesta; IX-04 índice en `category_id`. FK con `ON DELETE RESTRICT` (A20 sigue abierta para otros casos) |
 | `attraction_images` | `id`, `attraction_id UUID NOT NULL FK`, `image_url VARCHAR(500) NOT NULL`, `is_primary BOOLEAN NOT NULL DEFAULT false`, `display_order INTEGER NOT NULL DEFAULT 0`; atribución (D-EF-12): `author VARCHAR(200)`, `license VARCHAR(100)`, `source_url VARCHAR(500)` | DC-07 `display_order >= 0`; DC-08/IX-08 índice único parcial `(attraction_id) WHERE is_primary`; IX-07 `(attraction_id, display_order)` |
 
 La migración `down` elimina las cuatro tablas en orden inverso. `make db-reset` debe funcionar de ida y vuelta.
+
+**Decisiones físicas tomadas en F3:**
+
+- `description` y `location` son `NOT NULL` porque el contrato las declara como texto no nulo; así la base no puede producir una respuesta que lo incumpla.
+- IX-13 incluye `id` para cubrir el orden `name, id` de D-EF-03.
+- Las FK usan `ON DELETE RESTRICT`. La reversión (`000002_attractions.down.sql`) elimina las cuatro tablas en orden inverso y es destructiva: borra los datos del catálogo.
 
 ## 6. Datos (seed) y fuentes
 
@@ -71,6 +78,12 @@ La migración `down` elimina las cuatro tablas en orden inverso. `make db-reset`
 - `latitude` y `longitude` quedan `NULL`: no se publican coordenadas sin verificar.
 - Las fotos (D-EF-07) se guardan en `frontend/public/images/attractions/<slug>.<ext>`, redimensionadas a un ancho máximo de 1600 px. Sin foto válida, el atractivo se registra sin imagen y la UI muestra un estado visual alternativo (sin foto de relleno).
 - El responsable valida la lista y las fuentes **antes del commit de F3**.
+
+**Resultado de F3:** 11 atractivos, 7 categorías, 17 asociaciones y 10 fotos ([registro completo](../data/attractions-sources.md)). Huecos asumidos:
+
+- **Gastronómico** queda sin atractivos: no se encontró un lugar verificable y no se inventó uno. El filtro devuelve `[]` (EF1-AC08).
+- **Parque Zoológico y Botánico Bararida** no tiene foto con licencia adecuada: `images: []`. La UI (F4) mostrará el estado visual alternativo.
+- La búsqueda no ignora tildes (D-EF-16): `q=bolivar` no encuentra «Plaza Bolívar». Es una limitación aceptada.
 
 **Sin datos ficticios en el catálogo:** el seed no incluye atractivos inventados. Los casos de prueba que necesitan un atractivo inactivo o sin imagen los crean las propias pruebas, con el prefijo "Prueba", en la base de prueba (integración) o en una transacción que limpian al terminar (E2E).
 
@@ -90,7 +103,7 @@ La migración `down` elimina las cuatro tablas en orden inverso. `make db-reset`
 
 | ID | Tipo | Caso |
 |---|---|---|
-| UNIT-A01 | Unitaria Go (`httptest`) | `page=0`, `limit=0`, `limit=101`, `page=abc`, `q` de 101 caracteres → `400` con `details` |
+| UNIT-A01 | Unitaria Go (`httptest`) | `page=0`, `limit=0`, `limit=101`, `page=abc`, `q` de 101 caracteres, byte nulo o UTF-8 inválido en `q` o `category` → `400` con `details` |
 | INT-A01 | Integración | `GET /attractions` sin cabeceras → `200` |
 | INT-A02 | Integración | Un atractivo inactivo de prueba no aparece |
 | INT-A03 | Integración | `q` en mayúsculas o minúsculas encuentra el mismo atractivo |
@@ -104,6 +117,7 @@ La migración `down` elimina las cuatro tablas en orden inverso. `make db-reset`
 | INT-A11 | Integración | Página fuera de rango y categoría inexistente → `200` con `[]` |
 | INT-A12 | Integración | `GET /categories` ordenado por nombre |
 | INT-A13 | Integración | Restricciones: segunda imagen principal, `display_order` negativo y coordenadas fuera de rango son rechazadas por PostgreSQL |
+| INT-A14 | Integración | Integridad del seed real: todo atractivo tiene categoría, toda foto tiene autor, licencia y origen y su archivo existe en `frontend/public`, y ninguna coordenada se publica |
 | E2E-A01 | Playwright | Explorar el catálogo: se ven atractivos activos con foto y crédito |
 | E2E-A02 | Playwright | Filtrar por «Histórico» |
 | E2E-A03 | Playwright | Búsqueda sin resultados → estado vacío y "Limpiar filtros" |
