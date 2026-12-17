@@ -18,14 +18,16 @@ export default async function HomePage() {
     accommodations = await listAccommodations();
   } catch {
     return (
-      <div role="alert" className="notice notice-error">
-        No pudimos cargar los alojamientos en este momento. Inténtalo de nuevo más tarde.
+      <div className="container">
+        <div role="alert" className="notice notice-error">
+          No pudimos cargar los alojamientos en este momento. Inténtalo de nuevo más tarde.
+        </div>
       </div>
     );
   }
 
   return (
-    <>
+    <div className="container">
       <h1>Alojamientos</h1>
       <p className="lead">Elige un alojamiento y envíanos tu solicitud de reserva. No necesitas registrarte.</p>
       {accommodations.length === 0 ? (
@@ -45,6 +47,6 @@ export default async function HomePage() {
           ))}
         </ul>
       )}
-    </>
+    </div>
   );
 }

@@ -337,16 +337,26 @@ paths:
                     $ref: "#/components/schemas/Pagination"
               example:
                 data:
-                  - id: "7d2e8aa0-4a73-4de1-92c5-b12e097a4121"
+                  # Registro real del seed (docs/data/attractions-sources.md).
+                  # Sin coordenadas verificadas: latitude y longitude son null (D-EF-06).
+                  - id: "ae34319c-1dc9-4822-a93a-51847b41d6f3"
                     name: "Obelisco de Barquisimeto"
-                    description: "Monumento emblemático de la ciudad."
-                    location: "Barquisimeto, Lara, Venezuela"
-                    latitude: 10.062
-                    longitude: -69.341
+                    description: "Torre de 75 metros de altura construida en 1952 para conmemorar los 400 años de la fundación de la ciudad. Es uno de los íconos más representativos del estado Lara y tiene ascensor interno y un reloj en su parte superior."
+                    location: "Oeste de Barquisimeto"
+                    latitude: null
+                    longitude: null
                     categories:
+                      - name: "Cultural"
+                        slug: "cultural"
                       - name: "Histórico"
                         slug: "historico"
-                    images: []
+                    images:
+                      - image_url: "/images/attractions/obelisco-de-barquisimeto.webp"
+                        is_primary: true
+                        display_order: 0
+                        author: "Miguel Ahiezer Salcedo"
+                        license: "CC BY-SA 3.0"
+                        source_url: "https://commons.wikimedia.org/wiki/File:Obelisco_de_barquisimeto_vista_frontal.jpg"
                 pagination:
                   page: 1
                   limit: 20

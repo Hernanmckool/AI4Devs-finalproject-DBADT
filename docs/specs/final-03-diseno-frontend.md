@@ -1,6 +1,6 @@
 # SPEC-EF-03 — Sistema de diseño del frontend
 
-> **Estado:** spec de F1, **pendiente de revisión**. En F1 solo se definen los tokens y los componentes base. F3–F7 los usan para las pantallas nuevas; el rediseño completo de todas las pantallas se hace en **F2**, al final (orden aprobado en [SPEC-EF-00 §4](final-00-decisiones.md#4-decisiones-del-responsable-sobre-entrega-y-orden)).
+> **Estado:** spec de F1. En F4 (2026-12-17) se implementaron los tokens (§2), las fuentes locales y los componentes base que usa el catálogo (`SiteHeader`, `ButtonLink`, `Notice`, `EmptyState`, `Pagination`, `Photo` y `PhotoPlaceholder`); `Button`, `Field` y `StatusBadge` llegan con F7. En F1 solo se definen los tokens y los componentes base. F3–F7 los usan para las pantallas nuevas; el rediseño completo de todas las pantallas se hace en **F2**, al final (orden aprobado en [SPEC-EF-00 §4](final-00-decisiones.md#4-decisiones-del-responsable-sobre-entrega-y-orden)).
 > **Ticket:** [TICKET-008](../delivery/tickets/TICKET-008.md). **Referencias:** [`ux-design.md`](../product/ux-design.md) §8–§11.
 
 ## 1. Dirección visual
@@ -47,7 +47,10 @@ Se definen como variables CSS en `frontend/src/app/globals.css`. Los contrastes 
 | Interlineado | Texto 1,6; titulares 1,05; `letter-spacing` −0,02 em en `display` |
 | Metadatos | `--text-xs`, mayúsculas, `letter-spacing` 0,08 em |
 
-Los archivos `.woff2` se guardan en `frontend/src/fonts/` con su licencia OFL junto a ellos.
+Los archivos `.woff2` se guardan en `frontend/src/fonts/` con su licencia OFL junto a ellos. Procedencia (F4), documentada en `frontend/src/fonts/README.md`:
+
+- **Inter 4.1:** `InterVariable.woff2` del repositorio oficial `rsms/inter` (etiqueta `v4.1`).
+- **Bricolage Grotesque:** el repositorio oficial (`ateliertriay/bricolage`) publica solo TTF y está preparado para Google Fonts, su canal de distribución. El WOFF2 variable (subconjunto latino, suficiente para el español) se tomó de Google Fonts sin modificarlo. La OFL del proyecto no declara nombres reservados.
 
 ### 2.3. Espacio, forma y movimiento
 

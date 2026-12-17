@@ -1,22 +1,37 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import localFont from "next/font/local";
+import SiteHeader from "@/components/ui/SiteHeader";
 import "./globals.css";
+
+// D-EF-08: fuentes locales (src/fonts/README.md), sin peticiones externas.
+const display = localFont({
+  src: "../fonts/BricolageGrotesque-latin.woff2",
+  variable: "--font-display",
+  weight: "200 800",
+  display: "swap",
+  declarations: [{ prop: "font-stretch", value: "75% 100%" }],
+});
+
+const body = localFont({
+  src: "../fonts/InterVariable.woff2",
+  variable: "--font-body",
+  weight: "100 900",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Descubre Barquisimeto",
-  description: "Solicita una reserva de alojamiento en Barquisimeto.",
+  description: "Atractivos turísticos y alojamientos de Barquisimeto.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es">
+    <html lang="es" className={`${display.variable} ${body.variable}`}>
       <body>
-        <header className="site-header">
-          <Link href="/" className="brand">
-            Descubre Barquisimeto
-          </Link>
-        </header>
-        <main className="container">{children}</main>
+        <SiteHeader />
+        <main id="contenido" tabIndex={-1}>
+          {children}
+        </main>
       </body>
     </html>
   );

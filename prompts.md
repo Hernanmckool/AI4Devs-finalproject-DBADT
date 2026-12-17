@@ -1590,3 +1590,50 @@ Git y secretos, sin resetear la base de desarrollo. Si todo está bien, haz el c
 - **Contenido:** las descripciones se volvieron a contrastar con sus fuentes y no requirieron cambios.
 - **Fotos:** las 10 licencias se volvieron a consultar en la API de Commons y coinciden. Se añadió `CREDITOS.md` junto a las fotos.
 - **Migración:** la reversión se comprobó solo en `descubre_test`.
+
+### Prompt 8 — F4: frontend del catálogo de atractivos (2026-12-17)
+
+```text
+Apruebo el commit 039987f y autorizo F4. Descarga Bricolage Grotesque e Inter desde sus
+repositorios oficiales (WOFF2, next/font/local, licencias OFL y procedencia documentadas, sin
+dependencias npm). Implementa /atractivos según final-03-diseno-frontend.md: consulta real,
+búsqueda, categorías, paginación, estados de carga, vacío y error, créditos visibles de las
+fotos, placeholder sin imagen, responsive y accesible, con los filtros en la URL. Diseño
+moderno y editorial, sin tarjetas genéricas ni dependencias de animación. Corrige las
+coordenadas ficticias del ejemplo OpenAPI y sincroniza el README. Spec → RED → GREEN →
+refactor → validación; verifica 360, 768 y 1280 px y el error de API de forma reproducible.
+No hagas commit de F4.
+```
+
+**Uso real:**
+
+- **Spec:** se actualizaron SPEC-EF-01 §7 (interfaz) y §8 (E2E-A01 a E2E-A08), y SPEC-EF-03 (procedencia de las fuentes).
+- **RED:** fallaron 9 E2E porque la ruta no existía; E2E-A05 se omitió hasta tener su instancia.
+- **GREEN:** se crearon la página, los componentes y los tokens. Pasan los 13 E2E, incluidos los de reservas.
+- **Problemas encontrados:**
+  - Un build sin `.env` hizo que el proxy apuntara a `localhost:8080`, la API de otro proyecto. Se comprobó, solo leyendo, que esa API respondió 404 y no registró escrituras.
+  - La cabecera desbordaba a 360 px.
+  - `getByRole('alert')` también encontraba el anunciador de rutas de Next.
+  - Dos E2E fallaban de forma intermitente por la carrera entre la URL y los resultados, y por pulsar Tab durante la carga. Se diagnosticaron y se corrigieron con esperas explícitas; la suite pasó 195 de 195 veces.
+- **Fuentes:** Inter salió del repositorio oficial. El de Bricolage solo publica TTF, así que su WOFF2 se tomó de Google Fonts, su canal de distribución.
+- **Pendiente:** revisión visual del responsable antes del commit.
+
+### Prompt 9 — Ajustes previos al commit de F4 (2026-12-17)
+
+```text
+F4 aprobada funcionalmente, sin commit todavía. Copia cuatro capturas a docs/delivery/review-f4/.
+Haz que build y tests nunca usen por accidente la API de otro proyecto: sin API_URL, una
+configuración local explícita o un fallo claro, sin romper el entorno reproducible. Aclara el
+número exacto de E2E, verifica que reservas no cambia y vuelve a ejecutar typecheck, build y E2E.
+```
+
+**Uso real:**
+
+- Se eliminaron los valores por defecto que, en este equipo, apuntaban a otro proyecto:
+  - `API_URL` en `next.config.ts` y en `services/api.ts`;
+  - `WEB_PORT` en `playwright.config.ts` y en el `Makefile`;
+  - `DATABASE_URL` en `booking-request.spec.ts`.
+- Si falta alguno de ellos, ahora todo se detiene con un mensaje claro.
+- `tests/e2e/global-setup.ts` comprueba, solo leyendo, que el frontend y la base son los de este proyecto antes de ejecutar ningún test.
+- Un primer intento falló porque el `export` global del `Makefile` también exportaba la macro `require`; se corrigió con `unexport`.
+- **Resultados:** `make test-e2e` da 12 pasados y 1 omitido (E2E-A05); con `E2E_API_DOWN_URL` pasan los 13. La reserva del E2E se guardó en la base del proyecto.

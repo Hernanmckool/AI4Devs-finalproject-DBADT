@@ -3,8 +3,11 @@
 -include .env
 export
 
-# Puerto del frontend Next.js. Se puede fijar en .env (WEB_PORT=3002) si el 3000 está ocupado.
-WEB_PORT ?= 3000
+# Variables obligatorias, sin valores supuestos: un puerto por defecto podría ser
+# el servicio de otro proyecto. $(call require,VAR) detiene make con un mensaje claro.
+require = $(if $(strip $($(1))),,$(error Falta $(1). Copia .env.example a .env (cp .env.example .env) y revisa sus puertos))
+# No se exporta: con `export` global, make la expandiría sin argumentos en cada receta.
+unexport require
 
 COMPOSE := docker compose
 PSQL    := $(COMPOSE) exec -T db psql -v ON_ERROR_STOP=1 -U $(POSTGRES_USER) -d $(POSTGRES_DB)
@@ -32,12 +35,15 @@ db-seed:          ## Carga los datos sintéticos (idempotente)
 db-reset: db-rollback db-migrate db-seed  ## Base de desarrollo desde cero (DESTRUCTIVO)
 
 api:              ## Arranca la API Go en API_PORT
+	$(call require,DATABASE_URL)$(call require,API_PORT)
 	cd backend && go run ./cmd/api
 
 web-prod:         ## Build de producción + next start en WEB_PORT. Camino verificado para E2E
+	$(call require,API_URL)$(call require,WEB_PORT)
 	cd frontend && npm run build && npx next start -p $(WEB_PORT)
 
 web:              ## Next.js en modo desarrollo en WEB_PORT; compila cada ruta en la primera visita
+	$(call require,API_URL)$(call require,WEB_PORT)
 	cd frontend && npx next dev -p $(WEB_PORT)
 
 test-unit:        ## Pruebas unitarias Go
@@ -47,4 +53,5 @@ test-integration: ## Integración Go + PostgreSQL (recrea la base de TEST_DATABA
 	cd backend && go test -count=1 -v ./tests/integration/...
 
 test-e2e:         ## Recorrido real en el navegador (requiere db, api y web en marcha)
+	$(if $(strip $(WEB_URL)$(WEB_PORT)),,$(error Falta WEB_PORT o WEB_URL. Copia .env.example a .env))$(call require,DATABASE_URL)
 	cd tests/e2e && npx playwright test

@@ -1,0 +1,47 @@
+.figure {
+  margin: 0;
+}
+
+.frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.image {
+  object-fit: cover;
+}
+
+.credit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+}
+
+/* Cada fragmento se mantiene entero; el separador "·" cierra el anterior, así una
+   línea partida nunca empieza con él. Sin texto extra para lectores de pantalla. */
+.part {
+  white-space: nowrap;
+}
+
+.part:not(:last-child)::after {
+  content: "·" / "";
+  margin-left: var(--space-2);
+}
+
+.credit a {
+  color: var(--color-ink-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--color-border);
+  text-underline-offset: 2px;
+}
+
+.credit a:hover {
+  color: var(--color-ink);
+  text-decoration-color: currentColor;
+}

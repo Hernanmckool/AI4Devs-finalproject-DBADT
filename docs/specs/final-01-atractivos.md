@@ -25,7 +25,7 @@
 | EF1-AC08 | Sin coincidencias, página fuera de rango o categoría inexistente → `200` con `data: []`; la UI muestra un estado vacío sin error técnico | R07 | INT-A11, E2E-A03 |
 | EF1-AC09 | `page` < 1, `limit` fuera de 1–100, valores no enteros o `q` de más de 100 caracteres → `400 VALIDATION_ERROR` con `details` por campo | Validaciones | UNIT-A01 |
 | EF1-AC10 | `GET /categories` devuelve todas las categorías (`name`, `slug`) ordenadas por nombre, sin autenticación | R04 | INT-A12 |
-| EF1-AC11 | Si la API falla, la UI muestra un mensaje comprensible sin detalles técnicos | Errores | E2E-A05 (opcional, ver §7) |
+| EF1-AC11 | Si la API falla, la UI muestra un mensaje comprensible sin detalles técnicos | Errores | E2E-A05 |
 | EF1-AC12 | Cada imagen del seed tiene `author`, `license` y `source_url`, y la API los devuelve; la UI los muestra junto a la foto (D-EF-07, D-EF-12) | R05 | INT-A08, E2E-A01 |
 
 ## 3. Semántica de la consulta (A16)
@@ -87,17 +87,36 @@ La migración `down` elimina las cuatro tablas en orden inverso. `make db-reset`
 
 **Sin datos ficticios en el catálogo:** el seed no incluye atractivos inventados. Los casos de prueba que necesitan un atractivo inactivo o sin imagen los crean las propias pruebas, con el prefijo "Prueba", en la base de prueba (integración) o en una transacción que limpian al terminar (E2E).
 
-## 7. Interfaz (F4, funcional; el diseño final llega en F2)
+## 7. Interfaz (F4)
 
-- Ruta `/atractivos` (Server Component). Formulario `GET` con `q` y un selector de categoría: funciona sin JavaScript.
-- Encabezado de resultados con el total (`aria-live="polite"`).
-- Elementos de lista con nombre (`h2`), ubicación, categorías, descripción y foto con `alt` = nombre del atractivo y crédito visible.
-- Paginación con enlaces "Anterior" y "Siguiente" y la página actual (`aria-current="page"`).
-- Estado vacío: "No encontramos atractivos que coincidan con tu búsqueda" y un enlace para limpiar filtros.
-- Estado de error: mensaje sin detalles técnicos. Si la API responde `400` (URL manipulada), se ofrece volver al catálogo sin filtros.
-- Estado de carga: `loading.tsx`.
-- Enlace "Atractivos" en la cabecera. `/` no cambia hasta F2 (D-EF-09).
-- Se usan los tokens y componentes base de [SPEC-EF-03](final-03-diseno-frontend.md); sin rediseño completo.
+F4 entrega la pantalla con su diseño definitivo sobre los tokens y componentes de [SPEC-EF-03](final-03-diseno-frontend.md); F2 solo la integra con la home.
+
+**Datos y URL**
+
+- Ruta `/atractivos` (Server Component). Los filtros viven en la URL (`q`, `category`, `page`, `limit`): toda búsqueda se puede compartir y funciona sin JavaScript.
+- La página pide `GET /attractions` y `GET /categories` en paralelo y reenvía los parámetros tal como llegan; la API los valida (sin duplicar reglas en la UI, salvo `maxLength=100` en el campo de búsqueda).
+- Búsqueda: formulario `GET` (`next/form`) con un campo etiquetado; conserva la categoría y el `limit` y vuelve a la página 1.
+- Categorías: enlaces «Todas» + una por categoría (no un `select`), con `aria-current="page"` en la activa; conservan `q` y `limit` y vuelven a la página 1.
+- Resumen de resultados con el total (`aria-live="polite"`).
+
+**Resultados**
+
+- Lista (`ul` con `aria-label="Atractivos"`) en rejilla editorial asimétrica: el primero de cada página destaca a ancho completo y el resto alterna anchos y proporciones. Una columna en móvil.
+- Cada elemento: número de orden, categorías, nombre (`h2`), ubicación, descripción y foto.
+- Foto: `alt` = nombre del atractivo; crédito visible bajo la imagen con autor, licencia enlazada a su texto oficial, enlace «Ver original» a `source_url` y la indicación «Adaptada» cuando el archivo es una copia local modificada (§6). Si falta algún dato de atribución, se omite ese fragmento; nunca se inventa.
+- Sin imagen: panel tipográfico con el nombre y el texto «Sin fotografía disponible». No se usa una foto de relleno.
+
+**Estados**
+
+- Carga: `loading.tsx` con un esqueleto de la rejilla y «Cargando atractivos…» para lectores de pantalla.
+- Vacío: «No encontramos atractivos que coincidan con tu búsqueda» y «Limpiar filtros». Página fuera de rango: «No hay atractivos en esta página» y «Ir a la primera página».
+- `400` (URL manipulada): aviso «Los filtros de la dirección no son válidos» y «Volver al catálogo».
+- API no disponible o error inesperado: «No pudimos cargar los atractivos en este momento» y «Reintentar», sin detalles técnicos. `error.tsx` cubre los errores no previstos.
+
+**Navegación y accesibilidad**
+
+- Cabecera con enlace «Saltar al contenido», marca y navegación mínima (Atractivos, Alojamientos). `/` no cambia hasta F2 (D-EF-09).
+- Todo se usa con teclado y foco visible; animaciones de entrada discretas, anuladas con `prefers-reduced-motion`.
 
 ## 8. Pruebas
 
@@ -118,11 +137,14 @@ La migración `down` elimina las cuatro tablas en orden inverso. `make db-reset`
 | INT-A12 | Integración | `GET /categories` ordenado por nombre |
 | INT-A13 | Integración | Restricciones: segunda imagen principal, `display_order` negativo y coordenadas fuera de rango son rechazadas por PostgreSQL |
 | INT-A14 | Integración | Integridad del seed real: todo atractivo tiene categoría, toda foto tiene autor, licencia y origen y su archivo existe en `frontend/public`, y ninguna coordenada se publica |
-| E2E-A01 | Playwright | Explorar el catálogo: se ven atractivos activos con foto y crédito |
-| E2E-A02 | Playwright | Filtrar por «Histórico» |
-| E2E-A03 | Playwright | Búsqueda sin resultados → estado vacío y "Limpiar filtros" |
-| E2E-A04 | Playwright | Paginación con `limit` pequeño, si el seed tiene más de una página; si no, se documenta como cubierta por INT-A10 |
-| E2E-A05 | Playwright | Error de API: opcional, solo si puede provocarse sin detener servicios compartidos; si no, se verifica de forma manual y se documenta |
+| E2E-A01 | Playwright | Catálogo con los atractivos del seed; cada foto tiene `alt`, autor, licencia enlazada, «Ver original» y «Adaptada»; el atractivo sin foto muestra el panel alternativo |
+| E2E-A02 | Playwright | Filtrar por «Histórico» desde los enlaces de categoría; la URL lo refleja y «Todas» lo quita |
+| E2E-A03 | Playwright | Búsqueda con resultado y sin resultados → estado vacío y "Limpiar filtros"; la búsqueda conserva la categoría |
+| E2E-A04 | Playwright | Paginación con `?limit=4`: tres páginas sin repetir ni omitir; página fuera de rango → estado vacío |
+| E2E-A05 | Playwright | Error de API: una segunda instancia de Next.js del mismo build, en otro puerto libre, con `API_URL` apuntando a un puerto cerrado. Se ejecuta si existe `E2E_API_DOWN_URL`; no detiene ningún servicio |
+| E2E-A06 | Playwright | URL manipulada (`?page=0`) → aviso y «Volver al catálogo» |
+| E2E-A07 | Playwright | Sin scroll horizontal y créditos visibles a 360, 768 y 1280 px |
+| E2E-A08 | Playwright | Teclado: «Saltar al contenido» y foco en los filtros; sin animaciones con `reducedMotion: "reduce"` |
 
 Las pruebas existentes (3 unitarias, 5 de integración y 3 E2E) deben seguir en verde.
 

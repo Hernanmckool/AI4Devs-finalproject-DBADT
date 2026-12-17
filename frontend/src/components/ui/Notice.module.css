@@ -1,0 +1,35 @@
+.notice {
+  max-width: var(--container-text);
+  padding: var(--space-7);
+  border-left: 4px solid;
+  background: var(--color-surface);
+}
+
+.error {
+  border-color: var(--color-danger);
+}
+
+.info {
+  border-color: var(--color-deep);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.body {
+  margin-top: var(--space-2);
+  color: var(--color-ink-muted);
+}
+
+.body p {
+  margin: 0;
+}
+
+.action {
+  margin-top: var(--space-6);
+}

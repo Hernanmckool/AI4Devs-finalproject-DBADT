@@ -2,14 +2,19 @@ import type {
   Accommodation,
   AccommodationBookingRequest,
   ApiError,
+  AttractionList,
   BookingCreated,
+  Category,
 } from "@/types/api";
 
 // En el servidor (Server Components) se llama directo a la API; en el navegador
-// se usa la ruta relativa que Next.js reenvía (D-E2-03).
+// se usa la ruta relativa que Next.js reenvía (D-E2-03). Sin valor por defecto:
+// API_URL es obligatoria (ver next.config.ts).
 function baseUrl(): string {
   if (typeof window === "undefined") {
-    return process.env.API_URL ?? "http://localhost:8080";
+    const url = process.env.API_URL?.trim();
+    if (!url) throw new Error("API_URL no está definida (ver .env.example)");
+    return url;
   }
   return "";
 }
@@ -19,6 +24,42 @@ export async function listAccommodations(): Promise<Accommodation[]> {
   if (!res.ok) throw new Error(`GET /accommodations → ${res.status}`);
   const body = (await res.json()) as { data: Accommodation[] };
   return body.data;
+}
+
+/** Filtros del catálogo tal como llegan en la URL; la API los valida (SPEC-EF-01 §7). */
+export type AttractionQuery = {
+  q?: string;
+  category?: string;
+  page?: string;
+  limit?: string;
+};
+
+export type ListAttractionsResult =
+  | { ok: true; data: AttractionList }
+  | { ok: false; invalid: true; error: ApiError };
+
+/**
+ * GET /attractions. Un 400 (URL manipulada) se devuelve como resultado para que la
+ * página ofrezca volver al catálogo; cualquier otro fallo lanza un error.
+ */
+export async function listAttractions(query: AttractionQuery): Promise<ListAttractionsResult> {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value) params.set(key, value);
+  }
+  const qs = params.size > 0 ? `?${params}` : "";
+  const res = await fetch(`${baseUrl()}/api/v1/attractions${qs}`, { cache: "no-store" });
+  if (res.status === 400) {
+    return { ok: false, invalid: true, error: (await res.json()) as ApiError };
+  }
+  if (!res.ok) throw new Error(`GET /attractions → ${res.status}`);
+  return { ok: true, data: (await res.json()) as AttractionList };
+}
+
+export async function listCategories(): Promise<Category[]> {
+  const res = await fetch(`${baseUrl()}/api/v1/categories`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`GET /categories → ${res.status}`);
+  return ((await res.json()) as { data: Category[] }).data;
 }
 
 export type CreateBookingResult =

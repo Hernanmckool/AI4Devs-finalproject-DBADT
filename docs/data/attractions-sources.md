@@ -51,7 +51,7 @@ Todas proceden de Wikimedia Commons. Autor, licencia y página de origen se toma
 
 - **CC BY-SA 2.0, 3.0 y 4.0** exigen atribuir al autor, enlazar la licencia, indicar si hubo cambios y distribuir las obras derivadas con la **misma licencia**. Las versiones redimensionadas de `frontend/public/images/attractions/` se distribuyen bajo la licencia de su original.
 - La API expone `author`, `license` y `source_url` (D-EF-12). No expone el enlace a la licencia: la interfaz (F4) lo obtiene a partir del nombre de la licencia con una tabla fija (`CC BY-SA 2.0/3.0/4.0` → `https://creativecommons.org/licenses/by-sa/X.0`).
-- La interfaz (F4) debe mostrar junto a cada foto el autor, la licencia enlazada, el enlace a la página de origen y la indicación de que la imagen fue adaptada (EF1-AC12).
+- La interfaz muestra junto a cada foto el autor, la licencia enlazada, el enlace «Ver original» y la indicación «Adaptada» (EF1-AC12; componente `frontend/src/components/ui/Photo.tsx`, verificado por E2E-A01 y E2E-A07 en F4).
 - [`frontend/public/images/attractions/CREDITOS.md`](../../frontend/public/images/attractions/CREDITOS.md) acompaña a los archivos con la licencia de cada copia modificada.
 - Las fotos son **auténticas del lugar** y no se usan como ilustración de otros lugares.
 

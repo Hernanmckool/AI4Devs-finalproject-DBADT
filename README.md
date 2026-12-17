@@ -275,7 +275,7 @@ cd frontend && npm ci && cd ..
 make web-prod     # npm run build && next start -p $WEB_PORT → http://localhost:3000  (camino verificado)
 ```
 
-Next.js reenvía `/api/v1/*` a `API_URL`, que por defecto es `http://localhost:8080` (D-E2-03). `make` carga `.env` automáticamente; si ejecutas `npm run build` a mano, exporta antes las variables (`set -a; . ../.env; set +a`).
+Next.js reenvía `/api/v1/*` a `API_URL` (D-E2-03). **`API_URL` es obligatoria y no tiene valor por defecto**: las *rewrites* se fijan al compilar, y un puerto supuesto podría ser la API de otro proyecto. Sin ella, `make web-prod` y `npm run build` se detienen con un mensaje claro. `make` carga `.env` automáticamente; si ejecutas `npm run build` a mano, exporta antes las variables (`set -a; . ../.env; set +a`).
 
 **Modo desarrollo (`make web`, `next dev`):** arranca y sirve el flujo, y lo comprobé de forma manual. Tiene una limitación: cada ruta se compila en su primera visita. Con el repositorio en un disco de Windows montado en WSL (`/mnt/c`), esa compilación tardó más de 5 s y el E2E falló en la primera ejecución, mientras que la siguiente pasó. Por eso el E2E y la verificación de esta entrega usan `make web-prod`.
 
@@ -299,7 +299,8 @@ make test-unit          # Go: controller + service con repositorio doble (sin BD
 make test-integration   # Go + PostgreSQL real; RECREA la base de TEST_DATABASE_URL (debe terminar en _test)
 # E2E: requiere db, api y web-prod en marcha (pasos 2-4)
 cd tests/e2e && npm ci && npx playwright install chromium && cd ../..
-make test-e2e           # usa WEB_URL o, si no existe, http://localhost:$WEB_PORT
+make test-e2e           # usa WEB_URL o http://localhost:$WEB_PORT; 13 tests: 12 pasan y E2E-A05 se omite
+                        # salvo con E2E_API_DOWN_URL (docs/architecture/testing-strategy.md)
 ```
 
 Resultados obtenidos en esta entrega en [§2.6](#26-tests).
@@ -1258,16 +1259,26 @@ paths:
                     $ref: "#/components/schemas/Pagination"
               example:
                 data:
-                  - id: "7d2e8aa0-4a73-4de1-92c5-b12e097a4121"
+                  # Registro real del seed (docs/data/attractions-sources.md).
+                  # Sin coordenadas verificadas: latitude y longitude son null (D-EF-06).
+                  - id: "ae34319c-1dc9-4822-a93a-51847b41d6f3"
                     name: "Obelisco de Barquisimeto"
-                    description: "Monumento emblemático de la ciudad."
-                    location: "Barquisimeto, Lara, Venezuela"
-                    latitude: 10.062
-                    longitude: -69.341
+                    description: "Torre de 75 metros de altura construida en 1952 para conmemorar los 400 años de la fundación de la ciudad. Es uno de los íconos más representativos del estado Lara y tiene ascensor interno y un reloj en su parte superior."
+                    location: "Oeste de Barquisimeto"
+                    latitude: null
+                    longitude: null
                     categories:
+                      - name: "Cultural"
+                        slug: "cultural"
                       - name: "Histórico"
                         slug: "historico"
-                    images: []
+                    images:
+                      - image_url: "/images/attractions/obelisco-de-barquisimeto.webp"
+                        is_primary: true
+                        display_order: 0
+                        author: "Miguel Ahiezer Salcedo"
+                        license: "CC BY-SA 3.0"
+                        source_url: "https://commons.wikimedia.org/wiki/File:Obelisco_de_barquisimeto_vista_frontal.jpg"
                 pagination:
                   page: 1
                   limit: 20

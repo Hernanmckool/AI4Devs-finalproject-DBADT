@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import { Client } from "pg";
 
 // SPEC-E2-01: E2-AC02, AC03, AC05, AC08, AC09 contra el sistema real.
-const DATABASE_URL =
-  process.env.DATABASE_URL ?? "postgres://descubre:descubre_dev@localhost:5433/descubre?sslmode=disable";
+// Sin valor por defecto: global-setup.ts exige DATABASE_URL y comprueba que sea la base del proyecto.
+const DATABASE_URL = process.env.DATABASE_URL!;
 
 async function fetchBooking(id: string) {
   const db = new Client({ connectionString: DATABASE_URL });

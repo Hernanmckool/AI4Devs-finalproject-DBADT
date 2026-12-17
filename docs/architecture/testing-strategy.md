@@ -170,3 +170,34 @@ Catálogo completo de guardrails: [`sdd-harness.md`](../ai/sdd-harness.md#7-cat�
 | Pruebas de autenticación | A5 |
 | Umbrales de rendimiento | Sin línea base; no se asumen |
 | Ubicación de las pruebas del frontend | [`repository-structure.md`](repository-structure.md#4-convenciones-de-pruebas-readme-23) |
+
+## Anexo: E2E del catálogo con la API caída (E2E-A05, F4)
+
+El estado de error del catálogo se prueba sin detener ningún servicio compartido. Se levanta una **segunda instancia** de Next.js con el mismo build, en un puerto libre, y con `API_URL` apuntando a un puerto cerrado. La instancia principal y la API siguen funcionando.
+
+```bash
+# Con el build hecho (make web-prod o npm run build con .env cargado):
+cd frontend && API_URL=http://127.0.0.1:9 npx next start -p 3004 &
+# Desde tests/e2e, con .env cargado:
+E2E_API_DOWN_URL=http://localhost:3004 npx playwright test attractions.spec.ts
+```
+
+Si no se define `E2E_API_DOWN_URL`, la prueba se omite y Playwright la informa como *skipped*: no se da por superada. El puerto 3004 es un ejemplo; antes de usarlo hay que comprobar que esté libre (`lsof -iTCP:3004 -sTCP:LISTEN`).
+
+**Las *rewrites* de Next.js se fijan al compilar.** El build debe hacerse con `.env` cargado, como hace `make web-prod`. En F4, un build sin `.env` dejó el proxy apuntando al valor por defecto de entonces (`http://localhost:8080`), que en el equipo de desarrollo era la API de otro proyecto.
+
+**Salvaguardas desde F4:**
+
+| Punto | Comportamiento |
+|---|---|
+| `frontend/next.config.ts`, `services/api.ts` | `API_URL` obligatoria, sin valor por defecto; el build y el servidor se detienen con un mensaje claro |
+| `tests/e2e/playwright.config.ts` | Exige `WEB_URL` o `WEB_PORT` |
+| `tests/e2e/global-setup.ts` | Antes de cualquier test, y solo leyendo, comprueba que `GET /api/v1/categories` del frontend responde con las categorías de este proyecto y que `DATABASE_URL` tiene las tablas `booking_requests` y `attraction_images`. Si algo no cuadra, no se ejecuta ningún test |
+| `Makefile` | `api`, `web`, `web-prod` y `test-e2e` exigen sus variables (sin `WEB_PORT ?= 3000`) |
+
+**Inventario E2E (F4):** 13 tests en 2 archivos.
+
+| Ejecución | Pasan | Omitidas |
+|---|---|---|
+| `make test-e2e` | 12: 3 de reservas y 9 del catálogo (E2E-A01 a A04, A06, A07 en 3 anchos y A08) | 1: E2E-A05, que necesita `E2E_API_DOWN_URL` |
+| `make test-e2e E2E_API_DOWN_URL=http://localhost:3004` (con la segunda instancia en marcha) | 13 | 0 |
