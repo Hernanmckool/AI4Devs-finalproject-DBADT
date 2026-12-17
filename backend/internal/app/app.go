@@ -30,8 +30,10 @@ func NewHandler(pool *pgxpool.Pool, opt Options) (http.Handler, error) {
 	if log == nil {
 		log = slog.Default()
 	}
+	bookingRepo := repositories.NewBookingRepository(pool)
 	return controllers.NewRouter(controllers.Routes{
-		Bookings:       controllers.NewBookingController(services.NewBookingService(repositories.NewBookingRepository(pool))),
+		Bookings:       controllers.NewBookingController(services.NewBookingService(bookingRepo)),
+		BookingAdmin:   controllers.NewBookingAdminController(services.NewBookingAdminService(bookingRepo), log),
 		Accommodations: controllers.NewAccommodationController(services.NewAccommodationService(repositories.NewAccommodationRepository(pool))),
 		Attractions:    controllers.NewAttractionController(services.NewAttractionService(repositories.NewAttractionRepository(pool))),
 		Auth:           controllers.NewAuthController(authSvc, log),

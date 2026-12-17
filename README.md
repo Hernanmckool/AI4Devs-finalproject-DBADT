@@ -921,7 +921,7 @@ A continuación se resumen las **4 operaciones** del contrato, especificadas med
 | `POST /api/v1/auth/login` | Público | `email`, `password` | `200` con un JWT con expiración (D-EF-01, D-EF-02) | `400` validación, `401` credenciales no válidas, `500` |
 | `GET /api/v1/booking-requests` | Solo `ADMIN` | `status`, `service_type`, `from`, `to`, `page`, `limit` | `200` con solicitudes paginadas, contacto y observaciones (D-EF-02) | `400`, `401`, `403`, `500` |
 
-**Contrato canónico:** [`docs/api/openapi.yaml`](docs/api/openapi.yaml). Contiene las estructuras de datos, parámetros, códigos de respuesta, ejemplos y validaciones de las siete operaciones anteriores. Las tres últimas se añadieron en la Entrega Final ([SPEC-EF-00](docs/specs/final-00-decisiones.md)) y todavía no están implementadas. El bloque YAML de esta sección es una copia exacta de ese archivo: ante cualquier cambio se modifica primero el archivo canónico y después se replica aquí.
+**Contrato canónico:** [`docs/api/openapi.yaml`](docs/api/openapi.yaml). Contiene las estructuras de datos, parámetros, códigos de respuesta, ejemplos y validaciones de las siete operaciones anteriores. Las tres últimas se añadieron en la Entrega Final ([SPEC-EF-00](docs/specs/final-00-decisiones.md)); las siete están implementadas en `backend/` (F3, F5 y F6). El bloque YAML de esta sección es una copia exacta de ese archivo: ante cualquier cambio se modifica primero el archivo canónico y después se replica aquí.
 
 El contrato de solicitud usa `oneOf` para representar que se solicita exactamente un alojamiento o un tour, y define un formato común para errores. Estas precisiones no incorporan nuevas rutas ni modifican las reglas de negocio. La documentación ampliada y el detalle de las correcciones están en [`docs/api/api-reference.md`](docs/api/api-reference.md).
 
@@ -940,8 +940,10 @@ openapi: 3.0.3
 # Entrega Final (F1): GET /categories, POST /auth/login y GET /booking-requests
 # (D-EF-02 y D-EF-04, aprobadas; docs/specs/final-00-decisiones.md). AttractionImage
 # admite rutas relativas e incluye la atribución de la foto (D-EF-11 y D-EF-12, aprobadas).
-# Implementados en backend/: GET /accommodations y POST /booking-requests.
-# Sin implementar: el resto (fases F3, F5 y F6). Nada desplegado.
+# Implementadas en backend/ las siete operaciones: GET /accommodations y
+# POST /booking-requests (Entrega 2); GET /attractions y GET /categories (F3);
+# POST /auth/login (F5); GET /booking-requests y PATCH /booking-requests/{id}/status (F6).
+# Nada desplegado.
 
 info:
   title: Descubre Barquisimeto API

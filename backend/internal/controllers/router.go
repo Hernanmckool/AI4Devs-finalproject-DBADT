@@ -15,6 +15,7 @@ type Routes struct {
 	Accommodations *AccommodationController
 	Attractions    *AttractionController
 	Auth           *AuthController
+	BookingAdmin   *BookingAdminController
 	Logger         *slog.Logger
 }
 
@@ -36,6 +37,15 @@ func NewRouter(rt Routes) http.Handler {
 		r.Get("/categories", rt.Attractions.ListCategories)
 		r.Post("/booking-requests", rt.Bookings.Create)
 		r.Post("/auth/login", rt.Auth.Login)
+
+		// HU-003: solo ADMIN activo (SPEC-EF-02 §4).
+		if rt.BookingAdmin != nil {
+			r.Group(func(r chi.Router) {
+				r.Use(rt.Auth.RequireAdmin)
+				r.Get("/booking-requests", rt.BookingAdmin.List)
+				r.Patch("/booking-requests/{id}/status", rt.BookingAdmin.UpdateStatus)
+			})
+		}
 	})
 	return r
 }

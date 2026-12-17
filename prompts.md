@@ -1655,3 +1655,11 @@ Commits locales por fase, sin push ni PR, sin afectar otros proyectos.
 - **Error detectado por la IA:** una aserción del test de log suponía dos campos JSON contiguos (`result` y `reason`) y entre ellos estaba `request_id`; se corrigió la prueba, no el código.
 - **Error de configuración detectado:** `ADMIN_NAME` con un espacio sin comillas rompía `set -a; . ./.env`. Se usa un valor sin espacios y `.env.example` lo advierte.
 - Decisión conservadora: el login solo emite token a cuentas `ADMIN` activas; un `TOURIST` recibe el mismo `401` genérico. El `403` se aplica a un token válido cuyo usuario ya no es `ADMIN` en la base (D-EF-13).
+
+**Uso real en F6:**
+
+- `GET /booking-requests` y `PATCH /booking-requests/{id}/status` detrás de `RequireAdmin`, según SPEC-EF-02 §4 y sin cambios de forma en el contrato.
+- Recuento y página en una transacción de solo lectura, como en F3. La resolución es una sola sentencia `UPDATE … WHERE id = $1 AND status = 'PENDING' RETURNING`; si no actualiza filas, se distingue `404` de `409`.
+- `BookingStatusUpdate` declara `additionalProperties: false`, así que el `PATCH` rechaza propiedades adicionales (el `POST` público sigue ignorándolas, D-E2-09).
+- **Verificación adversarial:** una mutación temporal que quitaba la condición `status = 'PENDING'` hizo fallar INT-S03, INT-S04 y el log. Se restauró el código.
+- **Error de la IA corregido antes del commit:** un comentario del OpenAPI hablaba de "ocho operaciones" cuando el contrato tiene siete.

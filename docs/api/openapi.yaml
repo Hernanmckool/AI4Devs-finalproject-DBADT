@@ -10,8 +10,10 @@ openapi: 3.0.3
 # Entrega Final (F1): GET /categories, POST /auth/login y GET /booking-requests
 # (D-EF-02 y D-EF-04, aprobadas; docs/specs/final-00-decisiones.md). AttractionImage
 # admite rutas relativas e incluye la atribución de la foto (D-EF-11 y D-EF-12, aprobadas).
-# Implementados en backend/: GET /accommodations y POST /booking-requests.
-# Sin implementar: el resto (fases F3, F5 y F6). Nada desplegado.
+# Implementadas en backend/ las siete operaciones: GET /accommodations y
+# POST /booking-requests (Entrega 2); GET /attractions y GET /categories (F3);
+# POST /auth/login (F5); GET /booking-requests y PATCH /booking-requests/{id}/status (F6).
+# Nada desplegado.
 
 info:
   title: Descubre Barquisimeto API

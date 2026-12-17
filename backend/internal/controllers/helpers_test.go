@@ -120,3 +120,5 @@ func assertNotLogged(t *testing.T, logs string, secrets ...string) {
 }
 
 var fixedNow = time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC)
+
+func newJSONLogger(w io.Writer) *slog.Logger { return slog.New(slog.NewJSONHandler(w, nil)) }

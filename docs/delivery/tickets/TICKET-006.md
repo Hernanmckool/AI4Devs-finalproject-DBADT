@@ -1,6 +1,6 @@
 # TICKET-006 — Backend de gestión de solicitudes
 
-> **Origen:** PEND-03 y PEND-04 de [`README.md` §7.2](README.md#72-historias--tickets-accionables); D-EF-02. **Spec:** [SPEC-EF-02 §4](../../specs/final-02-administracion.md#4-contrato-administrativo). **Estado:** aprobado para F6; no implementado.
+> **Origen:** PEND-03 y PEND-04 de [`README.md` §7.2](README.md#72-historias--tickets-accionables); D-EF-02. **Spec:** [SPEC-EF-02 §4](../../specs/final-02-administracion.md#4-contrato-administrativo). **Estado:** **implementado en F6** (2026-12-17). Pruebas: UNIT-B01, UNIT-S01, protección de rutas (401/403), INT-B01–B04, INT-S01–S05 (S04 con 10 peticiones simultáneas en 5 rondas) e INT-LOG01 (resolución). Una mutación que quita `AND status = 'PENDING'` del `UPDATE` hace fallar S03, S04 y el log, lo que confirma que las pruebas detectan la carrera.
 
 | Campo | Valor |
 |---|---|
