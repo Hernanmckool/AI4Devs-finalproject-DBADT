@@ -1,0 +1,28 @@
+Primera ejecución con la toolchain local go1.26.5 (antes de fijar toolchain go1.26.12 en backend/go.mod):
+
+$ go test -v ./internal/... (recuento de pruebas unitarias de nivel superior)
+  PASS: 22
+  FAIL: 0
+
+$ govulncheck ./... (golang.org/x/vuln/cmd/govulncheck@v1.1.4, vía go run; no se instala)
+Your code is affected by 16 vulnerabilities from the Go standard library.
+This scan also found 9 vulnerabilities in packages you import and 3
+vulnerabilities in modules you require, but your code doesn't appear to call
+these vulnerabilities.
+Use '-show verbose' for more details.
+exit status 3
+
+$ npm audit --omit=dev (frontend)
+found 0 vulnerabilities
+
+$ npm audit (tests/e2e)
+found 0 vulnerabilities
+
+$ redocly lint docs/api/openapi.yaml (@redocly/cli@1.25.0)
+You have 10 warnings.
+
+
+$ copia del contrato en README §4
+  idéntica
+
+Tras fijar 'toolchain go1.26.12' (go.mod): govulncheck → No vulnerabilities found (ver 01-backend-go.txt).

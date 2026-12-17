@@ -1684,3 +1684,22 @@ Commits locales por fase, sin push ni PR, sin afectar otros proyectos.
   - La banda decorativa del hero provocaba scroll horizontal a 360 y 768 px; lo detectó `design.spec.ts` y se limitó a escritorio.
   - Al revisar capturas, la primera pieza de "Para empezar" aparecía aplastada en una columna: la rejilla usa `nth-child` contando la pieza destacada. Se añadió una variante `noLead` y una aserción de regresión.
 - Contraste de los colores nuevos calculado con la fórmula WCAG: todos cumplen AA.
+
+### Prompt — Misión autónoma F4 → F8 (2026-12-17)
+
+```text
+MISIÓN: COMPLETAR AUTÓNOMAMENTE LA ENTREGA FINAL DE AI4DEVS HOY. Ejecuta F4 → F5 → F6 → F7 →
+F2 → F8 sin pedir aprobaciones intermedias, con commits locales por fase. Sin push ni PR; no
+modificar main ni feature/entrega-2-hppy; no tocar contenedores de otros proyectos; no subir
+secretos; no inventar resultados; no ampliar el alcance (sin 3D, mapas, pagos, cuentas de
+turista, registro público, OAuth ni notificaciones). Ante una duda de alcance o seguridad,
+elegir la alternativa conservadora y documentarla. Informe de cierre único.
+```
+
+**Uso real en F8:**
+
+- **Verificación completa:** `go vet`, unitarias, integración (×3), E2E normal, E2E con A05 y E2E `--repeat-each=3`, typecheck, build, `govulncheck`, `npm audit`, lint OpenAPI, migraciones `up` → `down` → `up` en una base aislada y auditoría de secretos.
+- **Hallazgo real:** `govulncheck` informó de 16 vulnerabilidades alcanzables de la biblioteca estándar de go1.26.5. Se fijó `toolchain go1.26.12` en `go.mod`: la siguiente ejecución dio "No vulnerabilities found" y todas las suites volvieron a pasar.
+- **Documentación:** se actualizaron el README, las historias, el modelo de datos y la trazabilidad, y se creó `docs/delivery/final/`.
+- **Sin vídeo:** no se grabó ninguno; hay un guion.
+- **Sin publicar:** la rama no se ha publicado.

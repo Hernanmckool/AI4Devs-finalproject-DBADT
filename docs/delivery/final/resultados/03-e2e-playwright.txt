@@ -1,0 +1,38 @@
+$ make test-e2e
+  ✓   2 [chromium] › attractions.spec.ts:32:3 › Catálogo de atractivos › muestra los atractivos reales con foto y crédito, o el panel sin foto
+  ✓   3 [chromium] › booking-request.spec.ts:25:1 › el visitante solicita un alojamiento precargado y queda PENDING
+  ✓   1 [chromium] › design.spec.ts:5:1 › home: hero con foto auténtica y crédito, búsqueda hacia el catálogo y acceso a alojamientos
+  ✓   6 [chromium] › booking-request.spec.ts:69:1 › fechas inválidas muestran el error de la API y no confirman
+  ✓   7 [chromium] › design.spec.ts:32:1 › Administración solo se ofrece en el pie
+  ✓   5 [chromium] › attractions.spec.ts:61:3 › Catálogo de atractivos › filtra por categoría desde los enlaces y la URL lo refleja
+  ✓   8 [chromium] › booking-request.spec.ts:84:1 › un alojamiento inactivo no tiene formulario
+  ✓   4 [chromium] › admin.spec.ts:72:1 › E2E-ADM01: sin sesión, la bandeja redirige al login y la API no entrega datos
+  ✓   9 [chromium] › design.spec.ts:42:3 › EF3-AC04: sin scroll horizontal a 360 px en las pantallas públicas
+  ✓  10 [chromium] › attractions.spec.ts:77:3 › Catálogo de atractivos › busca por nombre, conserva la categoría y muestra el estado vacío
+  ✓  12 [chromium] › design.spec.ts:42:3 › EF3-AC04: sin scroll horizontal a 768 px en las pantallas públicas
+  ✓  11 [chromium] › admin.spec.ts:85:1 › E2E-ADM02: credenciales incorrectas muestran el error genérico
+  ✓  14 [chromium] › design.spec.ts:42:3 › EF3-AC04: sin scroll horizontal a 1280 px en las pantallas públicas
+  ✓  13 [chromium] › attractions.spec.ts:97:3 › Catálogo de atractivos › pagina con limit pequeño sin repetir ni omitir atractivos
+  ✓  16 [chromium] › design.spec.ts:55:3 › con movimiento reducido › EF3-AC05: el home y los alojamientos no animan
+  ✓  18 [chromium] › design.spec.ts:70:1 › un alojamiento inexistente muestra la página 404 del sitio
+  ✓  15 [chromium] › admin.spec.ts:95:1 › E2E-ADM03 y ADM05: confirma una solicitud, persiste y la cookie es HttpOnly
+  ✓  17 [chromium] › attractions.spec.ts:124:3 › Catálogo de atractivos › una URL manipulada ofrece volver al catálogo
+  ✓  19 [chromium] › admin.spec.ts:123:1 › E2E-ADM04: conflicto 409 visible, rechazo persistido y cierre de sesión
+  ✓  21 [chromium] › admin.spec.ts:148:1 › una cookie de sesión inválida se borra y vuelve al login
+  ✓  20 [chromium] › attractions.spec.ts:133:5 › Catálogo de atractivos › sin scroll horizontal y con créditos visibles a 360 px
+  ✓  22 [chromium] › attractions.spec.ts:133:5 › Catálogo de atractivos › sin scroll horizontal y con créditos visibles a 768 px
+  ✓  23 [chromium] › attractions.spec.ts:133:5 › Catálogo de atractivos › sin scroll horizontal y con créditos visibles a 1280 px
+  ✓  24 [chromium] › attractions.spec.ts:158:3 › Catálogo de atractivos › se usa con teclado y respeta prefers-reduced-motion
+  -  25 [chromium] › attractions.spec.ts:182:3 › Catálogo con la API caída › muestra un error comprensible y permite reintentar
+  1 skipped
+  24 passed
+
+$ make test-e2e E2E_API_DOWN_URL=http://localhost:3004
+  25 passed (12.2s)
+
+$ npx playwright test --repeat-each=3 (con E2E_API_DOWN_URL; detección de inestabilidad)
+  75 passed (24.8s)
+
+$ restos de datos de prueba E2E de administración
+  usuarios e2e-admin: 0
+  solicitudes 'E2E <run>': 0

@@ -10,13 +10,19 @@
 
 **Descubre Barquisimeto** es una plataforma web de turismo orientada a promover los atractivos culturales, históricos, religiosos, deportivos, gastronómicos y recreativos de Barquisimeto y sus alrededores, en Venezuela. Permite explorar destinos turísticos, consultar alojamientos, descubrir tours y realizar solicitudes de reserva mediante una experiencia digital moderna e interactiva.
 
-El desarrollo está previsto con **Next.js y TypeScript** para el frontend, **Go (Golang) con Chi v5** para el backend y **PostgreSQL** como base de datos, utilizando una arquitectura por capas para facilitar el mantenimiento, las pruebas y la evolución del sistema.
+El MVP está desarrollado con **Next.js y TypeScript** para el frontend, **Go (Golang) con Chi v5** para el backend y **PostgreSQL** como base de datos, utilizando una arquitectura por capas para facilitar el mantenimiento, las pruebas y la evolución del sistema.
 
 **0.4. URL del proyecto:** https://github.com/Hernanmckool/AI4Devs-finalproject-DBADT
 
 **0.5. URL del repositorio:** https://github.com/Hernanmckool/AI4Devs-finalproject-DBADT
 
-> **Estado del proyecto:** Entrega 2 — primer flujo ejecutable en local: un visitante elige un alojamiento precargado, envía una solicitud desde Next.js, la API Go/Chi la valida y PostgreSQL la guarda como `PENDING` ([SPEC-E2-01](docs/specs/entrega-2-solicitud-alojamiento.md)). El resto de funcionalidades sigue documentado pero no implementado, y nada está desplegado; las URL anteriores apuntan al repositorio de código. La documentación de la Entrega 1 se conserva como base.
+> **Estado del proyecto (Entrega Final, 2026-12-17):** MVP ejecutable en local. Cubre las tres historias representativas:
+>
+> - **HU-001:** catálogo de 11 atractivos reales con fotografías auténticas y su crédito, búsqueda, filtros y paginación, en `/atractivos`.
+> - **HU-002:** solicitud de alojamiento sin registro, en `/alojamientos`.
+> - **HU-003:** panel `ADMIN` con login, bandeja filtrable y confirmación o rechazo atómicos, en `/admin/solicitudes`.
+>
+> Rama: `final-project-hppy`. **Aún no se ha publicado en GitHub ni está desplegado.** Funcionalidades, limitaciones, resultados de pruebas y guion de demostración en [`docs/delivery/final/`](docs/delivery/final/README.md). Mapa, recorridos, cuentas de turista y pagos siguen documentados pero fuera del MVP. La documentación de las Entregas 1 y 2 se conserva como base.
 
 ### 0.6. Documentación del proyecto
 
@@ -34,6 +40,7 @@ Este README presenta la definición del producto, la arquitectura, el modelo de 
 | [`docs/delivery/tickets/README.md`](docs/delivery/tickets/README.md) | Índice de tickets; proceso previsto de Pull Requests en [`pr-process.md`](docs/delivery/pull-requests/pr-process.md). |
 | [`docs/ai/traceability.md`](docs/ai/traceability.md) | Trazabilidad entre los prompts y los documentos generados. |
 | [`docs/specs/entrega-2-solicitud-alojamiento.md`](docs/specs/entrega-2-solicitud-alojamiento.md) | **Entrega 2:** spec del flujo implementado, criterios verificables y decisiones mínimas D-E2-01 a D-E2-10. |
+| [`docs/delivery/final/README.md`](docs/delivery/final/README.md) | **Entrega Final:** funcionalidades, limitaciones, resultados de F8, instalación en máquina nueva, guion de demo y uso de IA. |
 | [`docs/specs/final-00-decisiones.md`](docs/specs/final-00-decisiones.md) | **Entrega Final:** alcance, decisiones D-EF-01 a D-EF-16 y tickets. Specs hijas: [atractivos](docs/specs/final-01-atractivos.md), [administración](docs/specs/final-02-administracion.md) y [diseño frontend](docs/specs/final-03-diseno-frontend.md). |
 
 ## 1. Descripción general del producto
@@ -138,11 +145,11 @@ Las siete funcionalidades anteriores constituyen el **alcance funcional definido
 
 | Capacidad | Dependencia funcional relevante | Estado |
 |---|---|---|
-| F01 — Atractivos | Datos y categorías de atractivos | Definida; HU-001 documentada |
-| F02 — Alojamientos | Fichas y servicios de alojamientos | Definida; fuera de las 3 HU representativas |
+| F01 — Atractivos | Datos y categorías de atractivos | **Implementada** (HU-001) |
+| F02 — Alojamientos | Fichas y servicios de alojamientos | Listado de activos implementado; fichas y servicios fuera del MVP |
 | F03 — Tours | Fichas y descripción textual de itinerarios | Definida; fuera de las 3 HU representativas |
-| F04 — Solicitudes | Datos de un alojamiento **o** tour activo; datos de contacto | Definida; HU-002 documentada |
-| F05 — Administración | Solicitudes F04 y autorización `ADMIN` | Definida; HU-003 documentada |
+| F04 — Solicitudes | Datos de un alojamiento **o** tour activo; datos de contacto | **Implementada** para alojamientos (HU-002); la API admite tours |
+| F05 — Administración | Solicitudes F04 y autorización `ADMIN` | **Implementada** (HU-003) |
 | F06 — Mapa | Coordenadas geográficas y fichas del catálogo | Definida; implementación aún pendiente |
 | F07 — Recorridos | Atractivos F01 y cuenta del turista para persistirlos | Definida; implementación aún pendiente |
 
@@ -203,14 +210,14 @@ Las siete funcionalidades anteriores constituyen el **alcance funcional definido
 
 ### 1.4. Instrucciones de instalación
 
-**Estado (Entrega Final, F0):** instrucciones verificadas en local en **macOS 15 (Apple Silicon)** y, en la Entrega 2, en **WSL2 Ubuntu**, ambos con Docker Desktop. Cubren el flujo implementado: [SPEC-E2-01](docs/specs/entrega-2-solicitud-alojamiento.md). No hay despliegue.
+**Estado (Entrega Final, F8):** instrucciones verificadas en local en **macOS 15 (Apple Silicon)** y, en la Entrega 2, en **WSL2 Ubuntu**, ambos con Docker Desktop. Cubren el flujo implementado: [SPEC-E2-01](docs/specs/entrega-2-solicitud-alojamiento.md). No hay despliegue.
 
 #### Requisitos previos
 
 | Herramienta | Mínimo | Versiones verificadas |
 |---|---|---|
 | Docker con Compose v2 (`docker compose up --wait`) | Compose ≥ 2.1 | macOS: Docker 24.0.1, Compose 2.24.5 · WSL2: Docker 28.5.1 |
-| Go | 1.25 (`backend/go.mod`) | macOS: 1.26.5 · WSL2: 1.27.3 |
+| Go | 1.21+ con red: `backend/go.mod` fija `toolchain go1.26.12`, que se descarga automáticamente (con `GOTOOLCHAIN=local`, instala ≥ 1.26.12) | macOS: 1.26.5 local → go1.26.12 · WSL2 (Entrega 2): 1.27.3 |
 | Node.js / npm | Node 24 | macOS: Node 24.16 / npm 11.13 · WSL2: Node 24.18 / npm 11.16 |
 | GNU Make | 3.81 | macOS: 3.81 (la de Apple) · WSL2: 4.3. Opcional: cada objetivo del `Makefile` es un comando corto que también puede ejecutarse a mano |
 
@@ -244,11 +251,16 @@ WEB_PORT=3002
 ```bash
 git clone https://github.com/Hernanmckool/AI4Devs-finalproject-DBADT.git
 cd AI4Devs-finalproject-DBADT
-git switch feature/entrega-2-hppy
+git switch final-project-hppy
 cp .env.example .env          # credenciales solo de desarrollo; .env no se versiona. Ajusta los puertos si hace falta
 ```
 
-**Credenciales de prueba:** el flujo es público y no requiere iniciar sesión (todavía no hay usuarios ni autenticación, ADR-P01). La única credencial es la de PostgreSQL local de `.env.example`: usuario `descubre`, contraseña `descubre_dev`, base `descubre`. Es un valor de ejemplo exclusivo para desarrollo.
+**Credenciales de prueba:** el repositorio **no incluye ninguna credencial de administración**. Se configuran en tu `.env`:
+
+- `ADMIN_EMAIL` y `ADMIN_PASSWORD` (al menos 12 caracteres) para la cuenta de demostración, que crea `make admin-create` (paso 2);
+- `AUTH_SECRET`, generado con `openssl rand -base64 48` (paso 3).
+
+La parte pública (atractivos, alojamientos, solicitud) no requiere iniciar sesión. PostgreSQL local usa las credenciales de desarrollo de `.env.example`: usuario `descubre`, contraseña `descubre_dev`, base `descubre`.
 
 #### 2. Base de datos: arranque, migración y datos de prueba
 
@@ -289,7 +301,8 @@ Next.js reenvía `/api/v1/*` a `API_URL` (D-E2-03). **`API_URL` es obligatoria y
 
 #### 5. Verificación manual del flujo
 
-1. Abre `http://localhost:3000` (o tu `WEB_PORT`): aparecen los dos alojamientos activos y el inactivo no se muestra.
+0. Abre `http://localhost:3000` (o tu `WEB_PORT`): la home enlaza a `/atractivos` (HU-001) y a `/alojamientos`.
+1. Abre `/alojamientos`: aparecen los dos alojamientos activos y el inactivo no se muestra.
 2. Pulsa **Solicitar reserva** en uno de ellos y completa nombre, correo, fechas (salida posterior a entrada) y personas.
 3. Pulsa **Enviar solicitud**. La pantalla muestra **Solicitud recibida**, el número de referencia y el estado `PENDING`, y aclara que no confirma disponibilidad ni genera pago.
 4. Comprueba la persistencia:
@@ -299,6 +312,7 @@ Next.js reenvía `/api/v1/*` a `API_URL` (D-E2-03). **`API_URL` es obligatoria y
    ```
    El `id` coincide con la referencia mostrada y `status = PENDING`.
 5. Para el caso de error, repite con una salida igual o anterior a la entrada. El formulario muestra *"La fecha de salida debe ser posterior a la fecha de entrada."* y no se crea ninguna fila.
+6. **HU-003:** entra en `/admin/login` (enlace "Administración" del pie) con `ADMIN_EMAIL` y `ADMIN_PASSWORD`. La solicitud aparece en pendientes. **Confirmar** o **Rechazar** la mueve de estado; un segundo intento sobre la misma solicitud muestra el conflicto `409`. **Cerrar sesión** borra la cookie.
 
 #### 6. Pruebas automatizadas
 
@@ -311,7 +325,7 @@ make test-e2e           # usa WEB_URL o http://localhost:$WEB_PORT; 25 tests: 24
                         # salvo con E2E_API_DOWN_URL (docs/architecture/testing-strategy.md)
 ```
 
-Resultados obtenidos en esta entrega en [§2.6](#26-tests).
+Resultados obtenidos en la Entrega Final en [§2.6](#26-tests) y en [`docs/delivery/final/resultados/`](docs/delivery/final/resultados/).
 
 ## 2. Arquitectura del Sistema
 
@@ -664,11 +678,40 @@ Durante las siguientes entregas se incorporarán ejemplos reales de **validació
 | Consultar y resolver solicitudes de terceros | No | No | Sí |
 | Crear cuentas administrativas | No | No | Solo procedimiento autorizado; flujo técnico pendiente |
 
-Los controles de seguridad, la comparación de alternativas de autenticación y la matriz completa de riesgos están desarrollados en [`docs/architecture/security.md`](docs/architecture/security.md). El mecanismo de autenticación sigue sin definirse.
+Los controles de seguridad, la comparación de alternativas de autenticación y la matriz completa de riesgos están desarrollados en [`docs/architecture/security.md`](docs/architecture/security.md).
+
+**Implementado en la Entrega Final (SPEC-EF-02, D-EF-11 a D-EF-15):**
+
+- Un único rol operativo, `ADMIN`. La cuenta se crea con `make admin-create`; no hay registro público.
+- Contraseñas con bcrypt (coste 12).
+- JWT HS256 de 8 h firmado con `AUTH_SECRET`, que es obligatorio y de al menos 32 bytes.
+- Next.js guarda el token en la cookie `db_admin_session`: `HttpOnly`, `SameSite=Strict` y `Secure` bajo HTTPS. El JavaScript del navegador no puede leerlo.
+- En cada petición, la API comprueba firma, emisor y expiración, y consulta en la base que el usuario exista, esté activo y sea `ADMIN`. Responde `401` o `403`.
+- Los logs JSON no incluyen contraseñas, tokens ni datos de contacto.
+- Pendiente: límite de intentos de login (C5) y auditoría persistente (A4).
 
 ### 2.6. Tests
 
-El proyecto seguirá **TDD (RED → GREEN → REFACTOR)**, derivando pruebas de criterios de aceptación y de especificaciones funcionales aprobadas. No hay pruebas de código ejecutadas ni resultados de cobertura en esta primera entrega.
+**Pruebas ejecutadas en la Entrega Final (F8, 2026-12-17)**, con las salidas completas en [`docs/delivery/final/resultados/`](docs/delivery/final/resultados/):
+
+| Suite | Resultado |
+|---|---|
+| `go vet ./...` y `gofmt -l` | Sin hallazgos |
+| Unitarias Go (`make test-unit`: config, controllers, services) | ✅ 22 pruebas de nivel superior con sus subcasos |
+| Integración Go + PostgreSQL 16 (`make test-integration`) | ✅ 30 pruebas, incluidas 10 resoluciones simultáneas × 5 rondas; 3 ejecuciones consecutivas |
+| E2E Playwright (`make test-e2e`): reservas, catálogo, administración y diseño | ✅ 24 pasan y 1 se omite (E2E-A05); con `E2E_API_DOWN_URL`, 25 de 25; con `--repeat-each=3`, 75 de 75 |
+| Typecheck y build del frontend | ✅ sin errores |
+| `govulncheck` v1.1.4 | ✅ "No vulnerabilities found" con `toolchain go1.26.12`. Con go1.26.5 había 16 de la biblioteca estándar |
+| `npm audit` | ✅ 0 vulnerabilidades |
+| Lint OpenAPI y copia de §4 | ✅ válido, 10 advertencias de estilo; copia idéntica |
+| Migraciones `up` → `down` → `up` en una base aislada; seeds dos veces | ✅ 8 → 0 → 8 tablas; idempotentes |
+| Auditoría de secretos | ✅ sin `.env` ni secretos versionados |
+
+| Cobertura de `internal/services` con las unitarias (`-coverpkg`) | ✅ 90,8 % (objetivo 80 %) |
+
+No hay Vitest/RTL (D-EF-10), k6 ni CI.
+
+**Plan original de la Entrega 1:** el proyecto seguirá **TDD (RED → GREEN → REFACTOR)**, derivando pruebas de criterios de aceptación y de especificaciones funcionales aprobadas. No hay pruebas de código ejecutadas ni resultados de cobertura en esta primera entrega.
 
 | Nivel | Alcance | Herramientas previstas |
 |---|---|---|
@@ -1752,9 +1795,19 @@ paths:
 
 **Decisiones pendientes antes de implementar HU-001:** semántica del parámetro `q`, representación de categoría (ID o slug), orden estable para paginación y combinación de filtros. Para HU-003 también falta definir el contrato de consulta y filtrado administrativo; en la Entrega 1 no se agregó una cuarta ruta. La única operación añadida después es `GET /api/v1/accommodations` (Entrega 2, D-E2-01).
 
-**Autenticación:** el acceso administrativo necesita identidad y rol `ADMIN`; el mecanismo está pendiente. `BearerAuth` es una representación provisional del contrato, no una decisión de usar JWT.
+**Autenticación:** el acceso administrativo necesita identidad y rol `ADMIN`. Desde la Entrega Final, `BearerAuth` es un JWT HS256 emitido por `POST /api/v1/auth/login` (D-EF-11).
 
-**Estado (Entrega 2):** `GET /api/v1/accommodations` y `POST /api/v1/booking-requests` están **implementados** en `backend/`. `GET /api/v1/attractions` y `PATCH /api/v1/booking-requests/{id}/status` siguen sin implementar. Ninguna operación está desplegada.
+**Estado (Entrega Final):** las **siete operaciones** del contrato están **implementadas** en `backend/`:
+
+- `GET /accommodations`
+- `GET /attractions`
+- `GET /categories`
+- `POST /booking-requests`
+- `POST /auth/login`
+- `GET /booking-requests`
+- `PATCH /booking-requests/{id}/status`
+
+Ninguna está desplegada. *Estado en la Entrega 2: solo las dos primeras.*
 
 **Incorporación de `GET /api/v1/accommodations` (D-E2-01):** se implementó primero como propuesta separada. Tras la aprobación humana se incorporó a este contrato canónico, después de contrastarla con el handler, con la respuesta real y con el consumo de Next.js. Los demás endpoints no cambiaron. La operación expone solo los alojamientos activos y los 5 campos públicos que usa el selector. La prueba de integración `TestListAccommodations_ReturnsOnlyActive` comprueba ambas cosas.
 
@@ -1910,7 +1963,7 @@ Scenario: Intento de modificación de solicitud resuelta
   And no modifica el estado previamente registrado
 ```
 
-Los escenarios son una **traducción documental de los criterios acordados**, todavía no son archivos `.feature` ni tests ejecutados.
+Los escenarios son una **traducción documental de los criterios acordados**, no archivos `.feature`. En la Entrega Final, sus criterios se verifican con las pruebas de integración y E2E listadas en [`testing-strategy.md`](docs/architecture/testing-strategy.md).
 
 **Matriz de trazabilidad**
 
@@ -1920,13 +1973,18 @@ Los escenarios son una **traducción documental de los criterios acordados**, to
 | HU-002 | F04 (apoyada en F02/F03) | `POST /api/v1/booking-requests` | `booking_requests`, `accommodations`, `tours`; validaciones y `PENDING` |
 | HU-003 | F05 | `PATCH /api/v1/booking-requests/{id}/status` | `booking_requests`; permisos, transición atómica y 409 |
 
-**Brecha documentada:** la consulta y filtrado del panel de HU-003 están definidos funcionalmente, pero **no tienen contrato entre los tres endpoints representativos**. Esta diferencia no se resuelve inventando una ruta: deberá atenderse en el refinamiento de implementación.
+**Brecha documentada (Entrega 1), resuelta en la Entrega Final:** la consulta y el filtrado del panel de HU-003 no tenían contrato. SPEC-EF-02 añadió `GET /api/v1/booking-requests` y `POST /api/v1/auth/login` al contrato canónico antes de implementarlos.
 
 ## 6. Tickets de Trabajo
 
 La primera entrega documenta **tres tickets representativos** (frontend, backend y base de datos), no el backlog completo del MVP. Las prioridades, estimaciones y asignaciones de sprint permanecen pendientes.
 
-> **Estado tras la Entrega 2:** TICKET-002 está **implementado**; TICKET-003 es **parcial** (3 de 15 tablas); TICKET-001 sigue sin implementar. Para cubrir HU-001 y HU-003 faltan tickets: `GET /attractions`, `PATCH .../status`, consulta administrativa, área administrativa y autenticación. Están registrados como pendientes en [`tickets/README.md` §7.2](docs/delivery/tickets/README.md#72-historias--tickets-accionables).
+> **Estado tras la Entrega Final:**
+>
+> - TICKET-001, TICKET-002, TICKET-004, TICKET-005, TICKET-006, TICKET-007 y TICKET-008 están **implementados**.
+> - TICKET-003 es parcial a propósito: 8 de las 15 tablas, las que necesita el MVP.
+>
+> Detalle en [`tickets/README.md`](docs/delivery/tickets/README.md).
 
 | Ticket | Tipo | Historia principal | Resultado esperado |
 |---|---|---|---|
@@ -1976,6 +2034,8 @@ La primera entrega documenta **tres tickets representativos** (frontend, backend
 
 Los PR de desarrollo posteriores deberán incluir historia y requisitos de referencia, resumen del cambio, pruebas realmente ejecutadas, revisión de seguridad y aprobación humana antes de integrar. El flujo de CI, guardrails y revisión adversarial está **propuesto**, todavía no implementado.
 
-**Entrega 2:** los cambios del flujo SPEC-E2-01 están en la rama `feature/entrega-2-hppy`, listos para revisión local. **Todavía no se ha publicado la rama ni se ha creado un Pull Request.** Su descripción deberá seguir la plantilla de `pr-process.md` y citar las pruebas de §2.6.
+**Entrega 2:** los cambios del flujo SPEC-E2-01 están en la rama `feature/entrega-2-hppy`.
+
+**Entrega Final:** el trabajo está en la rama local `final-project-hppy`, con un commit por fase (F0/F1, F3, F4, F5, F6, F7, F2, F8). **Todavía no se ha publicado ni se ha creado un Pull Request.** La entrega se hace con la URL de la rama, una vez publicada. Su descripción deberá seguir la plantilla de `pr-process.md` y citar las pruebas de §2.6.
 
 **Documentación detallada:** [plantilla de descripción de Pull Request](docs/delivery/pull-requests/pr-process.md#1-plantilla-de-descripción-de-pull-request), proceso completo en [`docs/delivery/pull-requests/pr-process.md`](docs/delivery/pull-requests/pr-process.md) y estado de PR001 en [`docs/delivery/pull-requests/PR-001.md`](docs/delivery/pull-requests/PR-001.md).

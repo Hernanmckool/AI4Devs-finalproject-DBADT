@@ -1,6 +1,6 @@
 # SPEC-EF-01 — Catálogo de atractivos (HU-001)
 
-> **Estado:** aprobada en F1; **implementada en F3** (2026-12-14), pendiente de revisión del responsable antes del commit. Decisiones en [SPEC-EF-00](final-00-decisiones.md).
+> **Estado:** aprobada en F1; **implementada en F3** (2026-12-14, revisada y commiteada) y en el frontend en F4; verificada en F8. Decisiones en [SPEC-EF-00](final-00-decisiones.md).
 > **Historia:** [HU-001](../user-stories/HU001.md) · **Tickets:** [TICKET-004](../delivery/tickets/TICKET-004.md) (backend), [TICKET-001](../delivery/tickets/TICKET-001.md) (frontend), [TICKET-003](../delivery/tickets/TICKET-003.md) (datos) · **Fases:** F3 (backend y datos), F4 (frontend).
 
 ## 1. Flujo cubierto

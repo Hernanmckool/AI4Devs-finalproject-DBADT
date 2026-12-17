@@ -2,7 +2,7 @@
 
 > **Prompt de origen:** §3, Prompt 1 — Diseño del modelo de datos relacional, en [`prompts.md`](../../prompts.md).
 > **Fuente de decisiones aprobadas:** [`README.md`](../../README.md) §3.1 y §3.2; restricciones de TICKET-003 (README §6).
-> **Estado del documento:** modelo conceptual y restricciones **aprobados**. Implementadas: `accommodations`, `tours` y `booking_requests` (`database/migrations/000001_booking_flow`) y `categories`, `attractions`, `attraction_categories` y `attraction_images` (`000002_attractions`, SPEC-EF-01 §5). El resto del esquema no está implementado; este documento no contiene DDL.
+> **Estado del documento:** modelo conceptual y restricciones **aprobados**. Implementadas: `accommodations`, `tours` y `booking_requests` (`database/migrations/000001_booking_flow`) y `categories`, `attractions`, `attraction_categories` y `attraction_images` (`000002_attractions`, SPEC-EF-01 §5) y `users` (`000003_users`, SPEC-EF-02). Las 8 tablas se verificaron con `up` → `down` → `up` en una base aislada (F8). El resto del esquema no está implementado; este documento no contiene DDL.
 
 Este documento es la referencia principal de **restricciones físicas, índices y estrategia de migraciones**.
 

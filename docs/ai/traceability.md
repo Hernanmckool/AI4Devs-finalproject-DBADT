@@ -106,6 +106,20 @@ Todas las herramientas se ejecutaron de forma temporal fuera del repositorio (di
 
 Para el resto de temas compartidos se usa un documento principal y enlaces ([`docs/README.md`](../README.md#documento-principal-de-cada-tema-compartido)). No se identificaron documentos innecesarios.
 
+## 5bis. Entrega Final
+
+El uso de IA de la Entrega Final (fases F0–F8, 2026-12-10 a 2026-12-17) está registrado en [`prompts.md` §10](../../prompts.md#10-entrega-final--recuperación-en-macos-plan-de-cierre-f0-y-f1) y resumido en [`docs/delivery/final/uso-de-ia.md`](../delivery/final/uso-de-ia.md).
+
+Cada fase se corresponde con una spec y un commit:
+
+| Fase | Spec | Commit |
+|---|---|---|
+| F0 y F1 | SPEC-EF-00 | `d349d64` |
+| F3 y F4 | SPEC-EF-01 | `039987f`, `d847bc9` |
+| F5, F6 y F7 | SPEC-EF-02 | `8f9b002`, `6842c50`, `7f9b72e` |
+| F2 | SPEC-EF-03 | `c6d9183` |
+| F8 | Certificación | Último commit de la rama |
+
 ## 6. Lo que no se hizo en esta ejecución
 
 - No se modificó `prompts.md`. `README.md` solo se modificó en el cierre documental, con autorización expresa (CC-1 a CC-7).

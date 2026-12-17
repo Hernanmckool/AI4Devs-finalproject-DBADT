@@ -1,0 +1,33 @@
+# Backend con toolchain go version go1.26.12 darwin/arm64
+
+$ go vet ./...
+  sin hallazgos
+
+$ make test-unit
+ok  	github.com/Hernanmckool/AI4Devs-finalproject-DBADT/backend/internal/config	0.006s
+ok  	github.com/Hernanmckool/AI4Devs-finalproject-DBADT/backend/internal/controllers	18.573s
+ok  	github.com/Hernanmckool/AI4Devs-finalproject-DBADT/backend/internal/services	0.738s
+
+$ make test-integration (3 ejecuciones consecutivas)
+  #1 ok  	github.com/Hernanmckool/AI4Devs-finalproject-DBADT/backend/tests/integration	4.750s
+  #2 ok  	github.com/Hernanmckool/AI4Devs-finalproject-DBADT/backend/tests/integration	4.797s
+  #3 ok  	github.com/Hernanmckool/AI4Devs-finalproject-DBADT/backend/tests/integration	4.711s
+
+$ govulncheck ./...
+(primer intento: timeout de red al consultar proxy.golang.org; reintento)
+No vulnerabilities found.
+
+$ migraciones: up → down → up en la base aislada descubre_migraciones_test
+  up   database/migrations/000001_booking_flow.up.sql
+  up   database/migrations/000002_attractions.up.sql
+  up   database/migrations/000003_users.up.sql
+  seed database/seeds/001_accommodations.sql
+  seed database/seeds/002_attractions.sql
+  tablas tras up: 8
+  down database/migrations/000003_users.down.sql
+  down database/migrations/000002_attractions.down.sql
+  down database/migrations/000001_booking_flow.down.sql
+  tablas tras down: 0
+  up de nuevo: 8 tablas
+  seeds aplicados dos veces (idempotencia): 11 atractivos, 3 alojamientos
+  base aislada eliminada

@@ -160,6 +160,19 @@ Catálogo completo de guardrails: [`sdd-harness.md`](../ai/sdd-harness.md#7-cat�
 7. Al menos un flujo E2E completo de solicitud de reserva.
 8. Los hallazgos adversariales están resueltos o justificados, y existe aprobación humana.
 
+**Estado en la Entrega Final (F8, 2026-12-17)** — resultados en [`docs/delivery/final/resultados/`](../delivery/final/resultados/):
+
+| Criterio | Estado |
+|---|---|
+| 1 | Cumplido |
+| 2 | **No cumplido.** Pruebas y código se escribieron juntos, sin evidencia RED por regla. La mutación de INT-S03/S04 muestra que detectan la carrera |
+| 3 | Cumplido |
+| 4 | Cumplido: 90,8 % con `-coverpkg=./internal/services/` |
+| 5 | Cumplido: lint válido; las 7 operaciones implementadas |
+| 6 | Cumplido: sin vulnerabilidades, con `toolchain go1.26.12` |
+| 7 | Cumplido |
+| 8 | Sin revisión adversarial independiente. La aprobación humana de las fases F4–F8 queda pendiente antes de publicar |
+
 ## 10. Decisiones pendientes
 
 | Decisión | Referencia |

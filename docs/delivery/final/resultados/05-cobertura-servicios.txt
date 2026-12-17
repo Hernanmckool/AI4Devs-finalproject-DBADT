@@ -1,0 +1,3 @@
+$ go test -count=1 -coverpkg=./internal/services/ ./internal/... && go tool cover -func
+  cobertura de internal/services con todas las pruebas unitarias: 90.8% de sentencias
+  (solo con las pruebas del propio paquete services: 7.5%; el resto llega vía las pruebas HTTP de controllers con repositorios dobles)
