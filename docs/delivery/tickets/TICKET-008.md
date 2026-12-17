@@ -1,6 +1,6 @@
 # TICKET-008 — Sistema de diseño y rediseño del frontend
 
-> **Origen:** Plan de la Entrega Final (fase F2); D-EF-07, D-EF-08 y D-EF-09. **Spec:** [SPEC-EF-03](../../specs/final-03-diseno-frontend.md). **Estado:** tokens y componentes base definidos en F1; rediseño completo en F2 (penúltima fase).
+> **Origen:** Plan de la Entrega Final (fase F2); D-EF-07, D-EF-08 y D-EF-09. **Spec:** [SPEC-EF-03](../../specs/final-03-diseno-frontend.md). **Estado:** tokens y componentes base definidos en F1; rediseño completo **implementado en F2** (2026-12-17): home editorial, `/alojamientos`, solicitud y confirmación, pie con "Administración", página 404 y panel con los tokens. Evidencias y contraste en [`evidence/f2/`](../evidence/f2/README.md).
 
 | Campo | Valor |
 |---|---|

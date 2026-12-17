@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import SiteFooter from "@/components/ui/SiteFooter";
 import SiteHeader from "@/components/ui/SiteHeader";
 import "./globals.css";
 
@@ -20,8 +21,8 @@ const body = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Descubre Barquisimeto",
-  description: "Atractivos turísticos y alojamientos de Barquisimeto.",
+  title: "Descubre Barquisimeto · La Ciudad de los Crepúsculos",
+  description: "Atractivos turísticos de Barquisimeto con fotografías auténticas y solicitudes de alojamiento sin registro.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="contenido" tabIndex={-1}>
           {children}
         </main>
+        <SiteFooter />
       </body>
     </html>
   );

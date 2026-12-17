@@ -1670,3 +1670,17 @@ Commits locales por fase, sin push ni PR, sin afectar otros proyectos.
 - El JWT se guarda solo en la cookie `db_admin_session` (`HttpOnly`, `SameSite=Strict`, `Secure` con HTTPS). Las llamadas a la API con el token salen únicamente del servidor Next.js.
 - **Problema detectado al revisar capturas:** en dos columnas, una tarjeta con el detalle abierto estiraba a su vecina. Se corrigió con `align-items: start`. Unas primeras capturas salieron en blanco porque React revela los límites de Suspense con un pequeño retraso; el script de capturas ahora espera al contenido (los E2E ya lo hacían).
 - Desviación documentada en la spec: tarjetas en lugar de tabla, para que la bandeja no necesite desplazamiento horizontal a 360 px.
+
+**Uso real en F2:**
+
+- Rediseño según SPEC-EF-03 §5:
+  - home editorial con la foto de la Catedral y su crédito, leídos de la API (no duplicados en el código);
+  - listado movido a `/alojamientos`;
+  - formulario de solicitud con CSS Modules sin tocar su lógica (se comparó la función `onSubmit` antes y después: idéntica);
+  - `SiteFooter` con "Administración" y página 404 propia.
+- Se eliminaron las clases y alias heredados de la Entrega 2 de `globals.css`.
+- En `booking-request.spec.ts` solo cambió la URL de entrada, como permite EF3-AC01.
+- **Errores detectados por la verificación y corregidos:**
+  - La banda decorativa del hero provocaba scroll horizontal a 360 y 768 px; lo detectó `design.spec.ts` y se limitó a escritorio.
+  - Al revisar capturas, la primera pieza de "Para empezar" aparecía aplastada en una columna: la rejilla usa `nth-child` contando la pieza destacada. Se añadió una variante `noLead` y una aserción de regresión.
+- Contraste de los colores nuevos calculado con la fórmula WCAG: todos cumplen AA.

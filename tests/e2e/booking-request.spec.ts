@@ -26,7 +26,8 @@ test("el visitante solicita un alojamiento precargado y queda PENDING", async ({
   // Correo único por ejecución para identificar la fila sin datos reales.
   const email = `e2e+${Date.now()}@example.com`;
 
-  await page.goto("/");
+  // F2 (D-EF-09): el listado se movió de "/" a "/alojamientos"; es el único cambio de este archivo (EF3-AC01).
+  await page.goto("/alojamientos");
   await expect(page.getByRole("heading", { name: "Alojamientos" })).toBeVisible();
   const list = page.getByRole("list", { name: "Alojamientos disponibles" });
   await expect(list.getByRole("heading", { name: "Hotel Crepúsculo Demo" })).toBeVisible();

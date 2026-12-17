@@ -9,13 +9,20 @@ function variantFor(index: number): TileVariant {
   return [0, 3].includes((index - 1) % 4) ? "wide" : "narrow";
 }
 
-type Props = { attractions: Attraction[]; firstNumber: number };
+type Props = {
+  attractions: Attraction[];
+  firstNumber: number;
+  /** Sin pieza destacada (home): empieza el ciclo ancho/estrecho. */
+  withoutLead?: boolean;
+  label?: string;
+};
 
-export default function AttractionGrid({ attractions, firstNumber }: Props) {
+export default function AttractionGrid({ attractions, firstNumber, withoutLead = false, label = "Atractivos" }: Props) {
+  const shift = withoutLead ? 1 : 0;
   return (
-    <ul aria-label="Atractivos" className={styles.grid}>
+    <ul aria-label={label} className={withoutLead ? `${styles.grid} ${styles.noLead}` : styles.grid}>
       {attractions.map((a, i) => (
-        <AttractionTile key={a.id} attraction={a} number={firstNumber + i} variant={variantFor(i)} order={i} />
+        <AttractionTile key={a.id} attraction={a} number={firstNumber + i} variant={variantFor(i + shift)} order={i} />
       ))}
     </ul>
   );

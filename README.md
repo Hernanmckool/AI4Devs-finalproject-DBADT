@@ -307,7 +307,7 @@ make test-unit          # Go: controller + service con repositorio doble (sin BD
 make test-integration   # Go + PostgreSQL real; RECREA la base de TEST_DATABASE_URL (debe terminar en _test)
 # E2E: requiere db, api y web-prod en marcha (pasos 2-4)
 cd tests/e2e && npm ci && npx playwright install chromium && cd ../..
-make test-e2e           # usa WEB_URL o http://localhost:$WEB_PORT; 18 tests: 17 pasan y E2E-A05 se omite
+make test-e2e           # usa WEB_URL o http://localhost:$WEB_PORT; 25 tests: 24 pasan y E2E-A05 se omite
                         # salvo con E2E_API_DOWN_URL (docs/architecture/testing-strategy.md)
 ```
 

@@ -195,11 +195,11 @@ Si no se define `E2E_API_DOWN_URL`, la prueba se omite y Playwright la informa c
 | `tests/e2e/global-setup.ts` | Antes de cualquier test, y solo leyendo, comprueba que `GET /api/v1/categories` del frontend responde con las categorías de este proyecto y que `DATABASE_URL` tiene las tablas `booking_requests` y `attraction_images`. Si algo no cuadra, no se ejecuta ningún test |
 | `Makefile` | `api`, `web`, `web-prod` y `test-e2e` exigen sus variables (sin `WEB_PORT ?= 3000`) |
 
-**Inventario E2E (F7):** 18 tests en 3 archivos.
+**Inventario E2E (F2):** 25 tests en 4 archivos.
 
 | Ejecución | Pasan | Omitidas |
 |---|---|---|
-| `make test-e2e` | 17: 3 de reservas, 9 del catálogo (E2E-A01 a A04, A06, A07 en 3 anchos y A08) y 5 de administración (E2E-ADM01 a ADM05 y la cookie inválida) | 1: E2E-A05, que necesita `E2E_API_DOWN_URL` |
-| `make test-e2e E2E_API_DOWN_URL=http://localhost:3004` (con la segunda instancia en marcha) | 18 | 0 |
+| `make test-e2e` | 24: 3 de reservas, 9 del catálogo (E2E-A01 a A04, A06, A07 en 3 anchos y A08), 5 de administración (E2E-ADM01 a ADM05 y la cookie inválida) y 7 de diseño (home, pie, EF3-AC04 en 3 anchos, EF3-AC05 y 404) | 1: E2E-A05, que necesita `E2E_API_DOWN_URL` |
+| `make test-e2e E2E_API_DOWN_URL=http://localhost:3004` (con la segunda instancia en marcha) | 25 | 0 |
 
 `admin.spec.ts` crea su propio `ADMIN` con `go run ./cmd/create-admin` (contraseña aleatoria por ejecución) y tres solicitudes en una fecha única de 2033; al terminar borra ambos. Necesita Go en el `PATH`.

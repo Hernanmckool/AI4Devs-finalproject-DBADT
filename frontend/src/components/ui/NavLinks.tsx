@@ -4,10 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import styles from "./SiteHeader.module.css";
 
-// Navegación mínima (SPEC-EF-03 §3). Hasta F2 los alojamientos viven en "/".
+// Navegación mínima (SPEC-EF-03 §3). "Administración" solo aparece en el pie.
 const links = [
   { href: "/atractivos", label: "Atractivos", active: (p: string) => p.startsWith("/atractivos") },
-  { href: "/", label: "Alojamientos", active: (p: string) => p === "/" || p.startsWith("/alojamientos") },
+  { href: "/alojamientos", label: "Alojamientos", active: (p: string) => p.startsWith("/alojamientos") },
 ];
 
 export default function NavLinks() {
