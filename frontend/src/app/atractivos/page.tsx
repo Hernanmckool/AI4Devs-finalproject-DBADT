@@ -7,6 +7,7 @@ import AttractionGrid from "@/components/attractions/AttractionGrid";
 import CategoryChips from "@/components/attractions/CategoryChips";
 import SearchBar from "@/components/attractions/SearchBar";
 import ButtonLink from "@/components/ui/ButtonLink";
+import SplitWords from "@/components/motion/SplitWords";
 import EmptyState from "@/components/ui/EmptyState";
 import Notice from "@/components/ui/Notice";
 import Pagination from "@/components/ui/Pagination";
@@ -54,7 +55,9 @@ function Shell({ children }: { children: React.ReactNode }) {
     <div className={styles.page}>
       <header className={styles.intro}>
         <p className={styles.eyebrow}>Barquisimeto y alrededores · Estado Lara</p>
-        <h1 className={styles.title}>Atractivos de Barquisimeto</h1>
+        <h1 className={styles.title}>
+          <SplitWords text="Atractivos de Barquisimeto" accent={[2]} accentClassName={styles.accent} />
+        </h1>
         <p className={styles.lead}>
           Monumentos, templos, museos, parques y escenarios de la Ciudad de los Crepúsculos. Cada fotografía es
           auténtica y lleva el crédito de su autor.

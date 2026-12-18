@@ -52,10 +52,17 @@ for (const width of [360, 768, 1280]) {
 
 test.describe("con movimiento reducido", () => {
   test.use({ reducedMotion: "reduce" });
-  test("EF3-AC05: el home y los alojamientos no animan", async ({ page }) => {
-    for (const path of ["/", "/alojamientos"]) {
+  test("EF3-AC05: el home, el catálogo y los alojamientos no animan", async ({ page }) => {
+    for (const path of ["/", "/atractivos", "/alojamientos"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      // Recorre la página: el parallax y los revelados de Motion se disparan con el scroll.
+      await page.evaluate(async () => {
+        for (let y = 0; y < document.body.scrollHeight; y += 400) {
+          window.scrollTo(0, y);
+          await new Promise((r) => setTimeout(r, 30));
+        }
+      });
       const animated = await page.evaluate(() =>
         [...document.querySelectorAll("*")].filter((el) => {
           const cs = getComputedStyle(el);
@@ -63,6 +70,14 @@ test.describe("con movimiento reducido", () => {
         }).length,
       );
       expect(animated, path).toBe(0);
+      // Animaciones de Motion (Web Animations API) y estilos de movimiento en línea.
+      const motion = await page.evaluate(() => ({
+        running: document.getAnimations().length,
+        inline: [...document.querySelectorAll<HTMLElement>("[style]")].filter((el) =>
+          /translate|scale|clip-path:\s*inset|opacity/.test(el.getAttribute("style") ?? ""),
+        ).length,
+      }));
+      expect(motion, path).toEqual({ running: 0, inline: 0 });
     }
   });
 });
@@ -71,4 +86,35 @@ test("un alojamiento inexistente muestra la página 404 del sitio", async ({ pag
   const res = await page.goto("/alojamientos/5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b/solicitar");
   expect(res?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "No encontramos esta página." })).toBeVisible();
+});
+
+// Iteración de movimiento (docs/design/motion.md): nada queda oculto y la cabecera reacciona al scroll.
+test("movimiento: la cabecera del home es transparente arriba y sólida al bajar", async ({ page }) => {
+  await page.goto("/");
+  const header = page.getByRole("banner");
+  await expect(header).toHaveAttribute("data-overlay", "true");
+  await page.mouse.wheel(0, 600);
+  await expect(header).not.toHaveAttribute("data-overlay", "true");
+  await page.goto("/atractivos");
+  await expect(header).not.toHaveAttribute("data-overlay", "true");
+});
+
+test("movimiento: tras recorrer la página no queda contenido oculto ni recortado", async ({ page }) => {
+  for (const path of ["/", "/atractivos?limit=100"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    for (let i = 0; i < 40; i++) {
+      await page.mouse.wheel(0, 400);
+      await page.waitForTimeout(40);
+    }
+    await page.waitForTimeout(2000); // duración máxima de un revelado (1,4 s) con margen
+    const hidden = await page.evaluate(() =>
+      [...document.querySelectorAll("main *")].filter((el) => {
+        const cs = getComputedStyle(el);
+        // Telón cerrado (inset 100 %) u opacidad sin completar.
+        return Number(cs.opacity) < 0.99 || /inset\(100%/.test(cs.clipPath);
+      }).map((el) => el.outerHTML.slice(0, 80)),
+    );
+    expect(hidden, path).toEqual([]);
+  }
 });

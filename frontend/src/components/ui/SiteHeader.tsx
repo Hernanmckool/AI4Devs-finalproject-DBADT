@@ -1,10 +1,11 @@
 import Link from "next/link";
+import HeaderFrame from "./HeaderFrame";
 import NavLinks from "./NavLinks";
 import styles from "./SiteHeader.module.css";
 
 export default function SiteHeader() {
   return (
-    <header className={styles.header}>
+    <HeaderFrame>
       <a className={styles.skip} href="#contenido">
         Saltar al contenido
       </a>
@@ -14,6 +15,6 @@ export default function SiteHeader() {
         </Link>
         <NavLinks />
       </div>
-    </header>
+    </HeaderFrame>
   );
 }

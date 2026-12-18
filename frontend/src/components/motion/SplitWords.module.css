@@ -1,0 +1,19 @@
+/* La máscara deja margen para los descendentes (g, p) y la palabra sube desde abajo. */
+.mask {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+  vertical-align: top;
+}
+
+.word {
+  display: inline-block;
+  animation: word-in var(--dur-hero) var(--ease-out-expo) both;
+}
+
+@keyframes word-in {
+  from {
+    transform: translateY(105%);
+  }
+}

@@ -45,3 +45,41 @@
   color: var(--color-ink);
   text-decoration-color: currentColor;
 }
+
+/* Foto a sangre (hero): llena su contenedor y el crédito flota abajo a la derecha. */
+.cover {
+  position: absolute;
+  inset: 0;
+}
+
+.cover .frame {
+  z-index: -2;
+  height: 100%;
+  border-radius: 0;
+}
+
+.cover .credit {
+  position: absolute;
+  right: var(--gutter);
+  bottom: var(--space-4);
+  z-index: 2;
+  max-width: min(32rem, calc(100% - 2 * var(--gutter)));
+  justify-content: flex-end;
+  margin: 0;
+  text-shadow: 0 1px 2px rgb(10 31 28 / 0.8);
+}
+
+/* Crédito sobre fondo oscuro: #e6efec sobre el velo del hero o el verde noche. */
+.onDark .credit,
+.onDark .credit a {
+  color: #e6efec;
+  text-decoration-color: rgb(230 239 236 / 0.5);
+}
+
+.onDark .credit a:hover {
+  color: #fff;
+}
+
+.onDark .frame {
+  background: var(--color-deep);
+}

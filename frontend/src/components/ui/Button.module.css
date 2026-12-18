@@ -2,6 +2,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-3);
   min-height: 48px;
   padding: 0 var(--space-6);
   border: 1px solid transparent;
@@ -9,7 +10,32 @@
   font: 600 var(--text-base) / 1 var(--font-body), system-ui, sans-serif;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-ui) var(--ease-out-expo),
+    box-shadow var(--dur-ui) var(--ease-out);
+}
+
+/* Microinteracción: el botón se eleva un poco y la flecha avanza; al pulsar, cede. */
+@media (hover: hover) {
+  .button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -12px rgb(14 23 20 / 0.45);
+  }
+  .button:hover .arrow {
+    transform: translateX(4px);
+  }
+}
+
+.button:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+}
+
+.arrow {
+  display: inline-block;
+  transition: transform var(--dur-ui) var(--ease-out-expo);
 }
 
 .primary {
@@ -29,4 +55,14 @@
 
 .secondary:hover {
   background: var(--color-surface);
+}
+
+/* Sobre fondos oscuros o de color: blanco con texto verde profundo (12.36:1). */
+.light {
+  background: #fff;
+  color: var(--color-deep);
+}
+
+.light:hover {
+  background: #f6efe9;
 }

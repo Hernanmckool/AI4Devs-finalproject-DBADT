@@ -9,28 +9,55 @@
   list-style: none;
 }
 
+/* Entrada de las piezas visibles al cargar o al cambiar de filtro (CSS: empieza con
+   la primera pintura). Las que están fuera de pantalla las revela Reveal al llegar.
+   fill-mode backwards: al terminar no deja estilos que tapen a Reveal ni al hover. */
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(24px);
+  }
+}
+
+@keyframes unveil {
+  from {
+    clip-path: inset(100% 0 0 0);
   }
   to {
-    opacity: 1;
-    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: scale(1.18);
   }
 }
 
 .tile {
+  --delay: calc(min(var(--order, 0), 6) * 70ms);
   display: grid;
   gap: var(--space-5);
   align-content: start;
   min-width: 0;
-  animation: rise 700ms var(--ease-out) both;
-  animation-delay: calc(min(var(--order, 0), 6) * 70ms);
+  animation: rise var(--dur-reveal) var(--ease-out-expo) var(--delay) backwards;
 }
 
 .media {
   min-width: 0;
+  animation: unveil var(--dur-photo) var(--ease-in-out) var(--delay) backwards;
+}
+
+/* Zoom: de entrada (settle) y, con ratón, un acercamiento lento al pasar por encima. */
+.media img {
+  animation: settle calc(var(--dur-photo) * 1.3) var(--ease-out-expo) var(--delay) backwards;
+  transition: transform 900ms var(--ease-out-expo);
+}
+
+@media (hover: hover) {
+  .tile:hover .media img {
+    transform: scale(1.04);
+  }
 }
 
 .text {

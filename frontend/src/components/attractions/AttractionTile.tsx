@@ -1,6 +1,7 @@
 import type { Attraction } from "@/types/api";
 import Photo from "@/components/ui/Photo";
 import PhotoPlaceholder from "@/components/ui/PhotoPlaceholder";
+import Reveal from "@/components/motion/Reveal";
 import styles from "./AttractionGrid.module.css";
 
 export type TileVariant = "lead" | "wide" | "narrow";
@@ -25,13 +26,15 @@ export default function AttractionTile({ attraction: a, number, variant, order }
   return (
     <li className={`${styles.tile} ${styles[variant]}`} style={{ "--order": order } as React.CSSProperties}>
       <div className={styles.media}>
-        {photo ? (
-          <Photo image={photo} alt={a.name} sizes={sizes} ratio={ratio} preload={variant === "lead"} />
-        ) : (
-          <PhotoPlaceholder name={a.name} ratio={ratio} />
-        )}
+        <Reveal effect="photo">
+          {photo ? (
+            <Photo image={photo} alt={a.name} sizes={sizes} ratio={ratio} preload={variant === "lead"} />
+          ) : (
+            <PhotoPlaceholder name={a.name} ratio={ratio} />
+          )}
+        </Reveal>
       </div>
-      <div className={styles.text}>
+      <Reveal className={styles.text} delay={0.12}>
         <p className={styles.meta}>
           <span className={styles.number} aria-hidden="true">
             {String(number).padStart(2, "0")}
@@ -46,7 +49,7 @@ export default function AttractionTile({ attraction: a, number, variant, order }
         <h2 className={styles.name}>{a.name}</h2>
         <p className={styles.location}>{a.location}</p>
         <p className={styles.description}>{a.description}</p>
-      </div>
+      </Reveal>
     </li>
   );
 }
