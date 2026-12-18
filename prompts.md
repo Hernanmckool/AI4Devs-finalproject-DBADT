@@ -1731,3 +1731,57 @@ README como un evaluador nuevo; revisión de prompts.md. Sin push, sin PR, sin m
   - §9.1 no tenía la fila de la Entrega Final.
   - El guion de demostración resumía el E2E como "25 en verde". Sin la segunda instancia de A05, el resultado es 24 que pasan y 1 omitida.
 
+## 11. Ampliación — Directorio de alojamientos reales (SPEC-EF-04)
+
+### Prompt — Análisis del CSV de candidatos (2026-12-18)
+
+```text
+Ampliación del catálogo de alojamientos reales a partir de un CSV de 58 candidatos, sin
+scraping no autorizado ni alterar el MVP académico. Separar verificados de candidatos;
+modalidades DIRECTORIO y SOLICITUD_HABILITADA; no inventar precios, disponibilidad,
+comodidades ni contacto; no copiar contenido de Airbnb o Booking; no exponer ubicaciones
+privadas; conservar los datos demo. Presentar el análisis SDD antes de programar.
+```
+
+**Uso real:**
+
+- La IA perfiló el CSV y detectó tres problemas:
+  - 23 filas solo citaban un directorio histórico;
+  - 9 no tenían fuente;
+  - 11 eran anuncios de Airbnb con nombres de anfitriones.
+- También vio que la regla de reservas aceptaba cualquier alojamiento activo, lo que habría abierto las solicitudes a los establecimientos del directorio.
+
+### Prompt — Implementación aprobada (2026-12-18)
+
+```text
+Apruebo SPEC-EF-04. Excluir Airbnb; worktree independiente desde 959782f en
+feature/alojamientos-reales sin tocar la iteración de Motion; vigencia de 12 meses; datos demo
+con nombres y UUID; nunca habilitar solicitudes reales sin autorización documentada. Investigar
+y verificar activamente hoteles y posadas de Barquisimeto y Cabudare en fuentes oficiales.
+Fases A (spec) → B (backend) → C (frontend) → D (verificación real) → E (certificación).
+Commits locales por etapa; sin push ni PR.
+```
+
+**Decisiones del responsable:** D-EF-17 a D-EF-24 en [SPEC-EF-04 §2](docs/specs/final-04-alojamientos-reales.md#2-decisiones-aprobadas).
+
+### Prompt — Revisión de calidad antes de integrar (2026-12-18)
+
+```text
+Apruebo funcionalmente las fases A–E. Antes de integrar: comprobar si las siete fuentes son
+realmente oficiales o de terceros; no considerar la fecha de modificación de un sitio como prueba
+de que el alojamiento opera; mantener como pendientes los que no puedan confirmarse; revisar los
+dos registros de hotelesaeropuerto.com; confirmar las reglas de autorización en base de datos y
+backend; distinguir los datos demo; mantener la separación con Motion. Sin merge ni push.
+```
+
+**Uso real:**
+
+- **Titularidad:** la IA revisó los siete sitios (derechos, razón social, RIF, dominio del correo y desarrollador acreditado). Los siete son del propio establecimiento; las agencias web solo figuran como desarrolladoras.
+- **`hotelesaeropuerto.com`:** es el sitio de un operador con dos sedes, cada una con dirección y RIF propios.
+- **Evidencia independiente:** la buscó para los siete y solo la encontró, legible y reciente, para Lidotel, Trinitarias y Biotel. Una nota sobre Jirahara rechazaba la consulta (HTTP 403), así que no se usó.
+- **Cambios:**
+  - nuevo criterio 5 y decisión D-EF-25;
+  - migración aditiva `000005`;
+  - retirada controlada de los cuatro publicados sin evidencia;
+  - pruebas nuevas y pruebas de mutación.
+- **Hallazgo propio:** el procedimiento de integración entregado usaba `make db-migrate`, que falla sobre una base existente. Se corrigió.

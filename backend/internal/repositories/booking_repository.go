@@ -22,6 +22,9 @@ func NewBookingRepository(pool *pgxpool.Pool) *BookingRepository {
 
 // D-E2-07: la verificación "servicio activo" y la inserción ocurren en una sola
 // sentencia; si el servicio no existe o está inactivo no se inserta ninguna fila.
+// D-EF-22 (SPEC-EF-04 §4.2): un alojamiento solo admite solicitudes en modo
+// SOLICITUD_HABILITADA y, si es real, con verificación vigente. Un alojamiento
+// del directorio responde igual que uno inexistente (ErrServiceNotAvailable → 404).
 const insertAccommodationBooking = `
 INSERT INTO booking_requests
     (accommodation_id, contact_name, contact_email, contact_phone,
@@ -29,6 +32,8 @@ INSERT INTO booking_requests
 SELECT a.id, $2, $3, $4, $5, $6, $7, $8
 FROM accommodations a
 WHERE a.id = $1 AND a.is_active
+  AND a.listing_mode = 'SOLICITUD_HABILITADA'
+  AND (a.is_demo OR a.verified_at >= CURRENT_DATE - INTERVAL '12 months')
 RETURNING id::text, status, created_at`
 
 const insertTourBooking = `

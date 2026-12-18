@@ -1,0 +1,19 @@
+== review -apply
+== review · APLICADO · referencia 2026-12-18
+decisiones: 50 · aplicadas map[PENDIENTE:4 VERIFICADO:3] · sin cambios: 43
+retirados del directorio (dejan de cumplir §6) (4):
+  - Hotel Jirahara
+  - Posada Aeropuerto del Este
+  - Hotel Aeropuerto
+  - Hotel Crepúsculo
+candidatos: 50 (CANDIDATO 0 · EN_REVISION 0 · VERIFICADO 0 · PENDIENTE 44 · DESCARTADO 3 · PROMOVIDO 3)
+publicados en el directorio (vigentes): 3
+== promote -apply
+== promote · APLICADO · referencia 2026-12-18
+promovidos: 0 · reverificados: 0 · sin cambios: 3
+candidatos: 50 (CANDIDATO 0 · EN_REVISION 0 · VERIFICADO 0 · PENDIENTE 44 · DESCARTADO 3 · PROMOVIDO 3)
+publicados en el directorio (vigentes): 3
+== report
+== report · SOLO LECTURA · referencia 2026-12-18
+candidatos: 50 (CANDIDATO 0 · EN_REVISION 0 · VERIFICADO 0 · PENDIENTE 44 · DESCARTADO 3 · PROMOVIDO 3)
+publicados en el directorio (vigentes): 3

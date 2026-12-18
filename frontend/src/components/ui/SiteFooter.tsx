@@ -29,8 +29,9 @@ export default function SiteFooter() {
           </ul>
         </nav>
         <p className={styles.small}>
-          Fotografías auténticas con el crédito de su autor y su licencia en cada imagen. Los alojamientos y el tour
-          son datos de demostración. Proyecto académico del Máster AI4Devs.
+          Fotografías auténticas con el crédito de su autor y su licencia en cada imagen. Los alojamientos marcados
+          como «Demostración» y el tour son ficticios; el directorio enlaza a establecimientos reales verificados en su
+          sitio oficial. Proyecto académico del Máster AI4Devs.
         </p>
       </div>
     </footer>

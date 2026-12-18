@@ -1,0 +1,16 @@
+$ npm run typecheck && npm run build (frontend)
+✓ Compiled successfully in 309ms
+$ npm audit --omit=dev (frontend)
+found 0 vulnerabilities
+$ npx playwright test (suite completa)
+
+  1 skipped
+  29 passed (12.4s)
+$ npx playwright test --repeat-each=4 --workers=6 directory booking-request design (ronda 1)
+  60 passed (12.7s)
+$ npx playwright test --repeat-each=4 --workers=6 directory booking-request design (ronda 2)
+  60 passed (11.4s)
+$ npx playwright test --repeat-each=4 --workers=6 directory booking-request design (ronda 3)
+  60 passed (12.6s)
+$ alojamientos ficticios E2E que quedan en la base (debe ser 0)
+0

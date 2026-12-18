@@ -10,6 +10,9 @@ openapi: 3.0.3
 # Entrega Final (F1): GET /categories, POST /auth/login y GET /booking-requests
 # (D-EF-02 y D-EF-04, aprobadas; docs/specs/final-00-decisiones.md). AttractionImage
 # admite rutas relativas e incluye la atribución de la foto (D-EF-11 y D-EF-12, aprobadas).
+# SPEC-EF-04 (D-EF-17 a D-EF-24, aprobadas): AccommodationSummary incluye los campos del
+# directorio de alojamientos reales, GET /accommodations admite filtros opcionales y
+# POST /booking-requests solo acepta alojamientos en SOLICITUD_HABILITADA.
 # Implementadas en backend/ las siete operaciones: GET /accommodations y
 # POST /booking-requests (Entrega 2); GET /attractions y GET /categories (F3);
 # POST /auth/login (F5); GET /booking-requests y PATCH /booking-requests/{id}/status (F6).
@@ -119,18 +122,55 @@ components:
     AccommodationSummary:
       type: object
       description: >
-        Vista pública mínima de un alojamiento activo, suficiente para que el
-        visitante lo elija antes de solicitar una reserva (D-E2-01). No expone
-        contacto, coordenadas, imágenes, servicios ni el indicador is_active.
-      required: [id, name, accommodation_type, address, description]
+        Vista pública mínima de un alojamiento activo (D-E2-01). Con
+        listing_mode SOLICITUD_HABILITADA admite solicitudes; con DIRECTORIO es
+        una ficha informativa de un establecimiento real verificado en su fuente
+        oficial, sin solicitudes (SPEC-EF-04, D-EF-17). No expone contacto,
+        coordenadas, imágenes, servicios, precios, disponibilidad, is_active,
+        slug ni la referencia de autorización.
+      required: [id, name, accommodation_type, address, description, listing_mode, is_demo,
+                 locality, zone, official_url, verified_at, verification_method]
       properties:
         id: { type: string, format: uuid }
         name: { type: string }
         accommodation_type:
-          type: string
-          enum: [HOTEL, POSADA, APARTAMENTO, CASA_VACACIONAL, OTRO]
+          $ref: "#/components/schemas/AccommodationType"
         address: { type: string, nullable: true }
         description: { type: string, nullable: true }
+        listing_mode:
+          $ref: "#/components/schemas/ListingMode"
+        is_demo:
+          type: boolean
+          description: Datos sintéticos de demostración (D-EF-21)
+        locality: { type: string, nullable: true, example: Barquisimeto }
+        zone:
+          type: string
+          nullable: true
+          description: Zona aproximada tal como la publica la fuente oficial
+        official_url:
+          type: string
+          format: uri
+          nullable: true
+          description: Sitio oficial del establecimiento (obligatorio en DIRECTORIO)
+        verified_at:
+          type: string
+          format: date
+          nullable: true
+          description: >
+            Fecha de la última verificación. Un alojamiento real con más de 12
+            meses no se lista ni admite solicitudes (D-EF-20). null en los demo.
+        verification_method:
+          type: string
+          nullable: true
+          enum: [SITIO_OFICIAL, CONTACTO_DIRECTO]
+
+    AccommodationType:
+      type: string
+      enum: [HOTEL, POSADA, APARTAHOTEL, APARTAMENTO, CASA_VACACIONAL, ALQUILER_TEMPORAL, OTRO]
+
+    ListingMode:
+      type: string
+      enum: [DIRECTORIO, SOLICITUD_HABILITADA]
 
     BookingRequestBase:
       type: object
@@ -488,11 +528,30 @@ paths:
       tags: [Accommodations]
       summary: Consultar alojamientos activos
       description: >
-        Devuelve únicamente los alojamientos activos, que son los que admiten
-        solicitudes nuevas, ordenados por nombre. Sin paginación ni filtros.
-        Operación mínima para iniciar una solicitud de HU-002 (D-E2-01); el
-        catálogo F02 completo sigue pendiente (A10). No requiere autenticación.
+        Devuelve los alojamientos activos ordenados por nombre, sin paginación:
+        los datos demo y los establecimientos reales cuya verificación tiene 12
+        meses o menos (SPEC-EF-04 §4.1). Solo los de listing_mode
+        SOLICITUD_HABILITADA admiten solicitudes; los de DIRECTORIO se gestionan
+        con el propio establecimiento. Los candidatos sin verificar nunca se
+        devuelven. No requiere autenticación.
       security: []
+      parameters:
+        - name: type
+          in: query
+          required: false
+          description: Filtra por tipo de alojamiento
+          schema:
+            $ref: "#/components/schemas/AccommodationType"
+        - name: locality
+          in: query
+          required: false
+          description: Filtra por localidad (coincidencia exacta sin distinguir mayúsculas). Sin resultados → data vacía
+          schema: { type: string, maxLength: 80 }
+        - name: listing_mode
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/ListingMode"
       responses:
         "200":
           description: Alojamientos activos (lista vacía si no hay ninguno)
@@ -513,6 +572,36 @@ paths:
                     accommodation_type: HOTEL
                     address: "Av. de Prueba 123, Barquisimeto"
                     description: "Hotel ficticio de prueba cercano al centro."
+                    listing_mode: SOLICITUD_HABILITADA
+                    is_demo: true
+                    locality: null
+                    zone: null
+                    official_url: null
+                    verified_at: null
+                    verification_method: null
+                  - id: "4d808716-f499-4634-8fc5-9cae3356c543"
+                    name: "Hotel Jirahara"
+                    accommodation_type: HOTEL
+                    address: null
+                    description: null
+                    listing_mode: DIRECTORIO
+                    is_demo: false
+                    locality: Barquisimeto
+                    zone: Nueva Segovia
+                    official_url: "https://www.jiraharahotel.com.ve/"
+                    verified_at: "2026-12-18"
+                    verification_method: SITIO_OFICIAL
+        "400":
+          description: Filtro fuera de dominio
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: VALIDATION_ERROR
+                message: "Los parámetros de consulta no son válidos."
+                details:
+                  listing_mode: "Debe ser DIRECTORIO o SOLICITUD_HABILITADA."
         "500":
           description: Error interno del servidor
           content:
@@ -704,7 +793,9 @@ paths:
                       accommodation_id: "Excluyente con tour_id."
                       tour_id: "Excluyente con accommodation_id."
         "404":
-          description: Alojamiento o tour inexistente o inactivo
+          description: >
+            Alojamiento o tour inexistente o inactivo, alojamiento en modo
+            DIRECTORIO o alojamiento real con verificación vencida (D-EF-22)
           content:
             application/json:
               schema:

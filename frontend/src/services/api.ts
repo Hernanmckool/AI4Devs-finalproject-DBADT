@@ -1,5 +1,6 @@
 import type {
   Accommodation,
+  AccommodationFilters,
   AccommodationBookingRequest,
   ApiError,
   AttractionList,
@@ -19,8 +20,11 @@ export function baseUrl(): string {
   return "";
 }
 
-export async function listAccommodations(): Promise<Accommodation[]> {
-  const res = await fetch(`${baseUrl()}/api/v1/accommodations`, { cache: "no-store" });
+export async function listAccommodations(filters: AccommodationFilters = {}): Promise<Accommodation[]> {
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(filters)) if (v) qs.set(k, v);
+  const suffix = qs.size ? `?${qs}` : "";
+  const res = await fetch(`${baseUrl()}/api/v1/accommodations${suffix}`, { cache: "no-store" });
   if (!res.ok) throw new Error(`GET /accommodations → ${res.status}`);
   const body = (await res.json()) as { data: Accommodation[] };
   return body.data;

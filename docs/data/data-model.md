@@ -228,13 +228,16 @@ El catálogo de categorías es compartido por atractivos y tours.
 |---|---|---|---|---|
 | `id` | UUID | Sí | PK | Aprobado |
 | `name` | VARCHAR | Sí | — | Aprobado |
-| `accommodation_type` | VARCHAR | Implícita | `HOTEL`, `POSADA`, `APARTAMENTO`, `CASA_VACACIONAL`, `OTRO` | Aprobado |
+| `accommodation_type` | VARCHAR | Implícita | `HOTEL`, `POSADA`, `APARTAMENTO`, `CASA_VACACIONAL`, `OTRO`; `APARTAHOTEL` y `ALQUILER_TEMPORAL` desde 000004 | Aprobado (SPEC-EF-04) |
 | `description` | TEXT | No definida | — | Aprobado (campo) |
 | `address` | VARCHAR | No definida | Única referencia de ubicación textual (ver A2) | Aprobado (campo) |
 | `latitude` | DECIMAL | No definida | Entre -90 y 90 | Aprobado |
 | `longitude` | DECIMAL | No definida | Entre -180 y 180 | Aprobado |
 | `contact` | VARCHAR | No definida | Información de contacto del establecimiento | Aprobado (campo) |
 | `is_active` | BOOLEAN | Implícita | Inactivo: no admite solicitudes nuevas y conserva su historial | Aprobado; valor por defecto pendiente |
+| `slug`, `listing_mode`, `is_demo`, `locality`, `zone`, `official_url`, `source_url`, `verified_at`, `verification_method`, `booking_authorization_ref` | varios | Según DC-20 a DC-24 | Directorio de alojamientos reales (migración 000004). Detalle en [SPEC-EF-04 §3.1](../specs/final-04-alojamientos-reales.md#31-accommodations-columnas-nuevas) | Aprobado (SPEC-EF-04) |
+
+**Tabla nueva fuera de las 15 del modelo original:** `accommodation_candidates` es la cola de investigación del directorio. Ninguna operación de la API la lee (D-EF-18). Su detalle está en [SPEC-EF-04 §3.2](../specs/final-04-alojamientos-reales.md#32-accommodation_candidates-nueva).
 
 ### 3.7. `amenities`
 
@@ -271,6 +274,9 @@ El catálogo de categorías es compartido por atractivos y tours.
 | `duration_minutes` | INTEGER | No ("cuando se informe") | Positivo | Aprobado |
 | `meeting_point` | VARCHAR | No definida | Punto de encuentro textual | Aprobado (campo) |
 | `is_active` | BOOLEAN | Implícita | Inactivo: no admite solicitudes nuevas y conserva su historial | Aprobado; valor por defecto pendiente |
+| `slug`, `listing_mode`, `is_demo`, `locality`, `zone`, `official_url`, `source_url`, `verified_at`, `verification_method`, `booking_authorization_ref` | varios | Según DC-20 a DC-24 | Directorio de alojamientos reales (migración 000004). Detalle en [SPEC-EF-04 §3.1](../specs/final-04-alojamientos-reales.md#31-accommodations-columnas-nuevas) | Aprobado (SPEC-EF-04) |
+
+**Tabla nueva fuera de las 15 del modelo original:** `accommodation_candidates` es la cola de investigación del directorio. Ninguna operación de la API la lee (D-EF-18). Su detalle está en [SPEC-EF-04 §3.2](../specs/final-04-alojamientos-reales.md#32-accommodation_candidates-nueva).
 
 ### 3.11. `tour_categories`
 
@@ -368,6 +374,13 @@ El README aprueba la **desactivación lógica** (`is_active`) para conservar el 
 | DC-16 | `travel_plan_items` | `day_number` > 0, `item_order` > 0 | PostgreSQL | Aprobado |
 | DC-17 | `travel_plan_items` | `UNIQUE (travel_plan_id, day_number, item_order)` | PostgreSQL | Aprobado |
 | DC-18 | `travel_plans` | Solo `TOURIST` propietario crea y administra | Service | Aprobado |
+| DC-20 | `accommodations` | `listing_mode IN ('DIRECTORIO','SOLICITUD_HABILITADA')` | PostgreSQL | Aprobado (SPEC-EF-04) |
+| DC-21 | `accommodations` | `DIRECTORIO` exige `official_url` | PostgreSQL | Aprobado (SPEC-EF-04) |
+| DC-22 | `accommodations` | Un real (`NOT is_demo`) exige `slug`, URL oficial y de fuente, fecha y método de verificación | PostgreSQL | Aprobado (SPEC-EF-04) |
+| DC-23 | `accommodations` | Un real en `SOLICITUD_HABILITADA` exige `booking_authorization_ref` | PostgreSQL | Aprobado (SPEC-EF-04) |
+| DC-24 | `accommodations` | URL con esquema `http(s)://` | PostgreSQL | Aprobado (SPEC-EF-04) |
+| DC-25 | `accommodation_candidates` | `VERIFICADO`/`PROMOVIDO` exigen URL, fecha, método, evidencia y colisión resuelta; `PENDIENTE`/`DESCARTADO` exigen motivo | PostgreSQL | Aprobado (SPEC-EF-04) |
+| DC-26 | `accommodation_candidates` | `VERIFICADO`/`PROMOVIDO` exigen evidencia independiente de operación (`operation_url` https y `operation_date`); migración `000005` | PostgreSQL + comando | Aprobado (D-EF-25) |
 
 ## 6. Índices recomendados
 

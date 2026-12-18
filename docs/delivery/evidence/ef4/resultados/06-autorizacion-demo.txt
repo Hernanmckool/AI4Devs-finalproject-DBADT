@@ -1,0 +1,29 @@
+== 5a. Restricciones en PostgreSQL (descubre_alojamientos)
+accommodation_candidates_operation_chk: CHECK ((((status)::text <> ALL ((ARRAY['VERIFICADO'::character varying, 'PROMOVIDO'::character varying])::text[])) OR ((operation_url IS NOT NULL) AND (operation_date IS NOT NULL))))
+accommodations_booking_authorized_chk: CHECK ((is_demo OR ((listing_mode)::text <> 'SOLICITUD_HABILITADA'::text) OR (booking_authorization_ref IS NOT NULL)))
+accommodations_listing_mode_chk: CHECK (((listing_mode)::text = ANY ((ARRAY['DIRECTORIO'::character varying, 'SOLICITUD_HABILITADA'::character varying])::text[])))
+accommodations_real_verified_chk: CHECK ((is_demo OR ((slug IS NOT NULL) AND (official_url IS NOT NULL) AND (source_url IS NOT NULL) AND (verified_at IS NOT NULL) AND (verification_method IS NOT NULL))))
+== 5b. Insertar un real con solicitudes y sin autorización (debe fallar)
+violates check constraint "accommodations_booking_authorized_chk"
+== 5c. Convertir un publicado en reservable sin autorización (debe fallar)
+violates check constraint "accommodations_booking_authorized_chk"
+== 5d. Reales con solicitudes habilitadas / con autorización (deben ser 0 / 0)
+0 / 0
+== 5e. Backend: POST a cada real publicado (debe ser 404 sin filas nuevas)
+"error":"SERVICE_NOT_AVAILABLE","message":"El servicio solicitado no admite solicitudes nuevas."}
+"error":"SERVICE_NOT_AVAILABLE","message":"El servicio solicitado no admite solicitudes nuevas."}
+"error":"SERVICE_NOT_AVAILABLE","message":"El servicio solicitado no admite solicitudes nuevas."}
+solicitudes antes/después: 51 / 51
+== 5f. Guardia del repositorio (booking_repository.go)
+35:  AND a.listing_mode = 'SOLICITUD_HABILITADA'
+36-  AND (a.is_demo OR a.verified_at >= CURRENT_DATE - INTERVAL '12 months')
+== 6a. API: qué se publica y cómo se distingue
+  Biotel Suites                  is_demo=false DIRECTORIO            verificado=2026-12-18 oficial=https://biotelvzla.com/
+  Hotel Crepúsculo Demo          is_demo=true  SOLICITUD_HABILITADA  verificado=None oficial=None
+  Hotel Trinitarias Suites       is_demo=false DIRECTORIO            verificado=2026-12-18 oficial=https://www.hoteltrinitarias.com/
+  Lidotel Barquisimeto           is_demo=false DIRECTORIO            verificado=2026-12-18 oficial=https://lidotel.com/lidotel-barquisimeto/
+  Posada Cardenalito Demo        is_demo=true  SOLICITUD_HABILITADA  verificado=None oficial=None
+== 6b. Página /alojamientos (web 3005)
+  insignias «Demostración»: 2 (una por cada demo)
+  fichas del directorio con «Sitio oficial»: 3
+  ficha del Hotel Crepúsculo real: 0 (retirado; solo queda el demo, etiquetado)

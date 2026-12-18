@@ -1,11 +1,28 @@
 // Tipos alineados con docs/api/openapi.yaml (SPEC-E2-01 y SPEC-EF-01).
 
+export type ListingMode = "DIRECTORIO" | "SOLICITUD_HABILITADA";
+
+// AccommodationSummary (openapi.yaml, SPEC-EF-04 §4.1).
 export type Accommodation = {
   id: string;
   name: string;
   accommodation_type: string;
   address: string | null;
   description: string | null;
+  listing_mode: ListingMode;
+  is_demo: boolean;
+  locality: string | null;
+  zone: string | null;
+  official_url: string | null;
+  verified_at: string | null; // AAAA-MM-DD
+  verification_method: "SITIO_OFICIAL" | "CONTACTO_DIRECTO" | null;
+};
+
+/** Filtros opcionales de GET /accommodations; la API valida el dominio. */
+export type AccommodationFilters = {
+  type?: string;
+  locality?: string;
+  listing_mode?: ListingMode;
 };
 
 export type AccommodationBookingRequest = {

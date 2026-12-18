@@ -42,13 +42,39 @@ type BookingRequestCreated struct {
 	CreatedAt time.Time
 }
 
-// Accommodation es la vista mínima de un alojamiento activo (D-E2-01).
+// Accommodation es la vista pública de un alojamiento activo (D-E2-01, SPEC-EF-04 §4.1).
 type Accommodation struct {
-	ID                string
-	Name              string
-	AccommodationType string
-	Address           *string
-	Description       *string
+	ID                 string
+	Name               string
+	AccommodationType  string
+	Address            *string
+	Description        *string
+	ListingMode        string
+	IsDemo             bool
+	Locality           *string
+	Zone               *string
+	OfficialURL        *string
+	VerifiedAt         *time.Time
+	VerificationMethod *string
+}
+
+// Modalidades de un alojamiento (D-EF-17).
+const (
+	ListingDirectory      = "DIRECTORIO"
+	ListingBookingEnabled = "SOLICITUD_HABILITADA"
+)
+
+// AccommodationTypes es el dominio de accommodation_type (000004).
+var AccommodationTypes = []string{"HOTEL", "POSADA", "APARTAHOTEL", "APARTAMENTO", "CASA_VACACIONAL", "ALQUILER_TEMPORAL", "OTRO"}
+
+// AccommodationQuery son los filtros crudos de GET /accommodations.
+type AccommodationQuery struct {
+	Type, Locality, ListingMode string
+}
+
+// AccommodationFilter son los filtros ya validados; "" significa sin filtro.
+type AccommodationFilter struct {
+	Type, Locality, ListingMode string
 }
 
 // ErrServiceNotAvailable: el alojamiento o tour no existe o está inactivo (→ 404).

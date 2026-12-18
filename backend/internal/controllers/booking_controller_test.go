@@ -32,7 +32,9 @@ func (f *fakeRepo) Create(_ context.Context, b models.NewBookingRequest) (models
 
 type noAccommodations struct{}
 
-func (noAccommodations) ListActive(context.Context) ([]models.Accommodation, error) { return nil, nil }
+func (noAccommodations) List(context.Context, models.AccommodationQuery) ([]models.Accommodation, error) {
+	return nil, nil
+}
 
 func newServer(repo *fakeRepo) http.Handler {
 	return controllers.NewRouter(withAuth(controllers.Routes{

@@ -1,0 +1,17 @@
+$ URL de Airbnb en datos y frontend (deben ser 0)
+0
+$ nombres de anfitriones de los anuncios excluidos en el repositorio (deben ser 0)
+1
+$ teléfonos y correos en los datos versionados (deben ser 0)
+0
+$ RIF en los datos versionados (deben ser 0: no se publican)
+0
+$ dirección, descripción, contacto o coordenadas en reales publicados (debe ser 0)
+0
+$ secretos en el diff de la rama (deben ser 0)
+0
+$ .env versionado (vacío)
+$ separación con Motion: archivos en común entre la rama y los cambios sin commit de Motion (vacío)
+$ final-project-hppy y su árbol de Motion
+959782f
+22 entradas sin commit en el árbol de Motion

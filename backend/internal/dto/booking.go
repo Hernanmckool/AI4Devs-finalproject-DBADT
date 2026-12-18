@@ -25,13 +25,21 @@ type BookingCreated struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 
-// Accommodation es un elemento de GET /accommodations (D-E2-01).
+// Accommodation es un elemento de GET /accommodations (D-E2-01, SPEC-EF-04 §4.1).
+// No incluye slug, booking_authorization_ref, contacto, coordenadas ni is_active.
 type Accommodation struct {
-	ID                string  `json:"id"`
-	Name              string  `json:"name"`
-	AccommodationType string  `json:"accommodation_type"`
-	Address           *string `json:"address"`
-	Description       *string `json:"description"`
+	ID                 string  `json:"id"`
+	Name               string  `json:"name"`
+	AccommodationType  string  `json:"accommodation_type"`
+	Address            *string `json:"address"`
+	Description        *string `json:"description"`
+	ListingMode        string  `json:"listing_mode"`
+	IsDemo             bool    `json:"is_demo"`
+	Locality           *string `json:"locality"`
+	Zone               *string `json:"zone"`
+	OfficialURL        *string `json:"official_url"`
+	VerifiedAt         *string `json:"verified_at"` // YYYY-MM-DD
+	VerificationMethod *string `json:"verification_method"`
 }
 
 // AccommodationList es la respuesta de GET /accommodations.

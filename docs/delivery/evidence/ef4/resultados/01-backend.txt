@@ -1,0 +1,30 @@
+$ gofmt -l .
+$ go vet ./...
+ok
+$ go test -count=1 ./internal/...
+ok  	github.com/Hernanmckool/AI4Devs-finalproject-DBADT/backend/internal/config	0.007s
+ok  	github.com/Hernanmckool/AI4Devs-finalproject-DBADT/backend/internal/controllers	20.196s
+ok  	github.com/Hernanmckool/AI4Devs-finalproject-DBADT/backend/internal/directory	0.012s
+ok  	github.com/Hernanmckool/AI4Devs-finalproject-DBADT/backend/internal/services	0.744s
+$ go test -count=1 ./tests/integration/... (ejecución 1)
+ok  	github.com/Hernanmckool/AI4Devs-finalproject-DBADT/backend/tests/integration	5.148s
+$ go test -count=1 ./tests/integration/... (ejecución 2)
+ok  	github.com/Hernanmckool/AI4Devs-finalproject-DBADT/backend/tests/integration	5.042s
+$ go test -count=1 ./tests/integration/... (ejecución 3)
+ok  	github.com/Hernanmckool/AI4Devs-finalproject-DBADT/backend/tests/integration	4.959s
+$ go test -count=1 -v -run "Directory|Migration000004|ListAccommodations" ./tests/integration/...
+--- PASS: TestListAccommodations_ReturnsOnlyActive (0.00s)
+--- PASS: TestDirectoryFlow_VersionedData (0.09s)
+--- PASS: TestDirectoryReview_CollisionAndHumanDecisions (0.01s)
+--- PASS: TestDirectoryConstraints (0.00s)
+--- PASS: TestDirectory_ExpiredVerificationAndAuthorizedBooking (0.00s)
+INT-D05: 000004 y 000005 up/down/up verificados en descubre_aloj_mig_test
+--- PASS: TestMigration000004_Reversible (0.14s)
+ok  	github.com/Hernanmckool/AI4Devs-finalproject-DBADT/backend/tests/integration	0.666s
+
+Pruebas de mutación (revisión de calidad):
+- Sin validateOperation: fallan TestValidateDecision y TestParseDecisions_FileIsAllOrNothing.
+- Retirada sin borrar la ficha: falla TestDirectoryReview_CollisionAndHumanDecisions ("retirada incompleta ... filas=1").
+- Código restaurado después de cada mutación; la batería completa vuelve a pasar.
+$ govulncheck ./...
+No vulnerabilities found.

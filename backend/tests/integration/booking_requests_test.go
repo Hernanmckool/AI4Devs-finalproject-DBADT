@@ -169,8 +169,10 @@ func TestListAccommodations_ReturnsOnlyActive(t *testing.T) {
 		t.Fatalf("se esperaban 2 alojamientos activos del seed, hubo %d: %+v", len(out.Data), out.Data)
 	}
 	// Schema AccommodationSummary de openapi.yaml: exactamente estos campos públicos
-	// (no se exponen contact, coordenadas ni is_active).
-	want := []string{"accommodation_type", "address", "description", "id", "name"}
+	// (no se exponen contact, coordenadas ni is_active). SPEC-EF-04 §4.1 añadió los
+	// campos del directorio; tampoco se exponen slug ni booking_authorization_ref.
+	want := []string{"accommodation_type", "address", "description", "id", "is_demo", "listing_mode",
+		"locality", "name", "official_url", "verification_method", "verified_at", "zone"}
 	for _, a := range out.Data {
 		got := make([]string, 0, len(a))
 		for k := range a {
@@ -182,6 +184,10 @@ func TestListAccommodations_ReturnsOnlyActive(t *testing.T) {
 		}
 		if a["id"] == inactiveAccID {
 			t.Fatal("el alojamiento inactivo no debe listarse")
+		}
+		// D-EF-21: los datos demo se identifican y siguen admitiendo solicitudes.
+		if a["is_demo"] != true || a["listing_mode"] != "SOLICITUD_HABILITADA" {
+			t.Fatalf("alojamiento demo mal marcado: %v", a)
 		}
 	}
 }

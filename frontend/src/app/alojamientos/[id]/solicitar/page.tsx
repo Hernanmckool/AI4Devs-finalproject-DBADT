@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import BookingForm from "@/components/BookingForm";
+import { typeLabel } from "@/lib/accommodations";
 import { listAccommodations } from "@/services/api";
 import styles from "../../alojamientos.module.css";
 
@@ -9,19 +10,12 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Solicitar reserva · Descubre Barquisimeto" };
 
-const typeLabels: Record<string, string> = {
-  HOTEL: "Hotel",
-  POSADA: "Posada",
-  APARTAMENTO: "Apartamento",
-  CASA_VACACIONAL: "Casa vacacional",
-  OTRO: "Otro",
-};
-
 export default async function RequestBookingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   // Sin endpoint de detalle en el contrato: se busca en la lista de activos (D-E2-01).
-  const accommodation = (await listAccommodations()).find((a) => a.id === id);
-  if (!accommodation) notFound();
+  // SPEC-EF-04 §4.3: un alojamiento del directorio no admite solicitudes → 404.
+  const accommodation = (await listAccommodations({ listing_mode: "SOLICITUD_HABILITADA" })).find((a) => a.id === id);
+  if (!accommodation || accommodation.listing_mode !== "SOLICITUD_HABILITADA") notFound();
 
   return (
     <div className={styles.page}>
@@ -33,7 +27,10 @@ export default async function RequestBookingPage({ params }: { params: Promise<{
           <p className={styles.eyebrow}>Solicitud sin registro</p>
           <h1 className={styles.title}>Solicitar reserva</h1>
           <div className={styles.summary}>
-            <p className={styles.type}>{typeLabels[accommodation.accommodation_type] ?? accommodation.accommodation_type}</p>
+            <p className={styles.type}>
+              {typeLabel(accommodation.accommodation_type)}
+              {accommodation.is_demo && " · Demostración"}
+            </p>
             <h2>{accommodation.name}</h2>
             {accommodation.address && <p>{accommodation.address}</p>}
           </div>
