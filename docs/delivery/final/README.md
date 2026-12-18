@@ -12,6 +12,7 @@
 | [`guion-demo.md`](guion-demo.md) | Guion de demostración de 2–3 minutos. **No se ha grabado ningún vídeo** |
 | [`uso-de-ia.md`](uso-de-ia.md) | Resumen del uso de IA durante el desarrollo |
 | [`resultados/`](resultados/) | Salidas reales de las pruebas y verificaciones de F8 |
+| [`../evidence/integracion/`](../evidence/integracion/README.md) | Versión integrada (Motion y directorio de alojamientos, 2026-12-18): pruebas, recorrido en navegador y capturas |
 | [`../evidence/f2/`](../evidence/f2/README.md) | Capturas de escritorio y móvil de todas las pantallas y tabla de contraste |
 | [`../evidence/f4/`](../evidence/f4/README.md) | Capturas del catálogo: estados vacío, error, sin foto |
 
@@ -20,9 +21,9 @@
 | Historia | Qué se puede hacer | Dónde |
 |---|---|---|
 | **HU-001** Explorar atractivos | Catálogo de 11 atractivos reales de Barquisimeto con 10 fotografías auténticas y su crédito (autor, licencia, original, adaptación). Búsqueda por nombre, filtro por 7 categorías y paginación, todo en la URL. Estados de carga, vacío, fuera de rango y error con reintento | `/atractivos`, `GET /api/v1/attractions`, `GET /api/v1/categories` |
-| **HU-002** Solicitar alojamiento | Listado de alojamientos activos, formulario sin registro, validación en la API y confirmación con número de referencia y estado `PENDING` | `/alojamientos`, `/alojamientos/{id}/solicitar`, `POST /api/v1/booking-requests` |
+| **HU-002** Solicitar alojamiento | Listado de alojamientos activos, formulario sin registro, validación en la API y confirmación con número de referencia y estado `PENDING`. Desde el 2026-12-18 incluye un directorio de alojamientos reales verificados ([SPEC-EF-04](../../specs/final-04-alojamientos-reales.md)), con enlace oficial y sin reservas, y filtros por tipo y localidad | `/alojamientos`, `/alojamientos/{id}/solicitar`, `POST /api/v1/booking-requests` |
 | **HU-003** Gestionar solicitudes | Login de `ADMIN` (JWT HS256 de 8 h en una cookie `HttpOnly`), bandeja con filtros por estado, servicio y fechas, paginación, detalle de contacto, confirmar y rechazar solo `PENDING`, conflicto `409` visible, cierre de sesión | `/admin/login`, `/admin/solicitudes`, `POST /api/v1/auth/login`, `GET /api/v1/booking-requests`, `PATCH /api/v1/booking-requests/{id}/status` |
-| Diseño | Home editorial "La Ciudad de los Crepúsculos", fuentes locales (Bricolage Grotesque e Inter), mobile-first, contraste AA, `prefers-reduced-motion` | Todas las pantallas |
+| Diseño | Home editorial "La Ciudad de los Crepúsculos", fuentes locales (Bricolage Grotesque e Inter), mobile-first, contraste AA, `prefers-reduced-motion`. Animaciones con Motion en Home, Atractivos y el directorio ([`motion.md`](../../design/motion.md)) | Todas las pantallas |
 
 **Seguridad aplicada:**
 
@@ -86,7 +87,11 @@ Ejecutados en macOS 15 (Apple Silicon), Docker Desktop, Go 1.26.12, Node 24, con
 | `6842c50` | F6: bandeja y resolución atómica |
 | `7f9b72e` | F7: panel administrativo |
 | `c6d9183` | F2: rediseño visual |
-| *(este commit)* | F8: certificación, documentación y evidencias |
+| `959782f` | F8: certificación, documentación y evidencias |
+| `bb2ecf7` | Auditoría final sobre un clon limpio |
+| `df2ad83` | Iteración de movimiento con Motion (Home y Atractivos) |
+| `7920168` | Directorio de alojamientos reales (SPEC-EF-04), integrado con squash |
+| *(este commit)* | Ajustes de integración, prueba EF4-AC13 y evidencias de la versión integrada ([`integracion`](../evidence/integracion/README.md)) |
 
 ## 7. Typeform
 

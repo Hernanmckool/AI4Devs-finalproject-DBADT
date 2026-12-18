@@ -1785,3 +1785,35 @@ backend; distinguir los datos demo; mantener la separación con Motion. Sin merg
   - retirada controlada de los cuatro publicados sin evidencia;
   - pruebas nuevas y pruebas de mutación.
 - **Hallazgo propio:** el procedimiento de integración entregado usaba `make db-migrate`, que falla sobre una base existente. Se corrigió.
+
+### Prompt — Integración final de Motion y alojamientos (2026-12-18)
+
+```text
+Cambiamos la instrucción anterior: no hacer push ni actuar sobre Typeform. Consolidar en
+final-project-hppy el MVP certificado (bb2ecf7), Motion (sin commit) y el directorio de
+alojamientos reales (feature/alojamientos-reales), con Home animada, catálogo, hoteles reales
+visibles sin reserva, demo identificados, panel ADMIN, documentación y pruebas al día.
+Proteger el trabajo existente; sin reset ni clean. No publicar los nombres de anfitriones:
+si el historial los contiene, integrar de forma limpia. Respaldo antes de tocar la base,
+sin tocar Piletero ni marketplace. Servicios en 3002, 8081 y 5434. Si la revisión de fuentes
+reduce los publicables, usar solo los verificados e informar los pendientes.
+```
+
+**Uso real:**
+
+- **Decisión humana:** integrar Motion y el directorio en la rama final. Esto sustituye la decisión del Prompt 11 de dejarlos fuera.
+- **Motion:** se certificó tal como estaba (E2E 27 de 27; 81 de 81 con `--repeat-each=3`) y se hizo su commit sin cambios.
+- **Integración limpia:** con `git merge --squash` en lugar de un merge. El commit `9285226` de la rama de alojamientos contenía dos nombres de anfitriones en una evidencia; el squash solo trae el estado final, que no los contiene. La rama original queda como respaldo local.
+- **Alojamientos publicados:** el responsable esperaba 7, pero la revisión de calidad (D-EF-25) los dejó en **3**: Lidotel Barquisimeto, Hotel Trinitarias Suites y Biotel Suites. Se publicaron solo esos; los otros 4 siguen pendientes y se informaron.
+- **Base de desarrollo:** respaldo con `pg_dump`, migraciones `000004` y `000005` aplicadas a mano (no `make db-migrate`, que reaplica desde `000001`), seeds idempotentes y `make directory-load APPLY=1`. Una instalación desde cero en una base temporal confirmó el mismo resultado.
+- **Ajustes:**
+  - el directorio usa `Reveal` para alinearse con Motion;
+  - nueva E2E `EF4-AC13`: los reales publicados aparecen sin botón de reserva;
+  - la prueba de contenido oculto de Motion también recorre `/alojamientos`.
+- **Errores de la IA detectados y corregidos:**
+  - el script de recorrido buscaba los resultados del catálogo como `h3` (son `h2`);
+  - comprobaba la bandeja antes de que se pintara la solicitud.
+
+  Ninguno afectaba a la aplicación.
+- **Control de permisos:** el clasificador del modo automático bloqueó un `UPDATE` de prueba sobre la base de desarrollo, que buscaba demostrar la restricción de autorización. No se intentó saltar el bloqueo: esa regla ya la cubre la prueba de integración D03, en la base de test.
+- **Resultados:** `docs/delivery/evidence/integracion/README.md`.

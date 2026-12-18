@@ -54,6 +54,8 @@ Tras la revisión de calidad, `descubre_alojamientos` tiene **3 alojamientos pub
 
 ## Integración posterior con la rama de Motion
 
+> **Realizada el 2026-12-18.** Resultado y verificación en [`../integracion/README.md`](../integracion/README.md). El paso 2 no usó `git merge --no-ff`, sino `git merge --squash`: así el historial de `final-project-hppy` no incorpora el commit `9285226`, que contenía dos nombres de anfitriones en una evidencia. Los pasos 3 y 4 se siguieron tal cual. El paso 5 también se hizo: las fichas del directorio usan `Reveal`. El paso 6 sigue pendiente, porque el worktree se conserva como respaldo.
+
 Las dos líneas de trabajo **no comparten ningún archivo**. Lo comprobó `comm` entre `git diff --name-only 959782f..feature/alojamientos-reales` y los cambios sin commit de Motion. No se esperan conflictos textuales.
 
 1. **Cerrar Motion.** En `~/Developer/AI4Devs-finalproject-DBADT`, cuando apruebes Motion, haz su commit en `final-project-hppy`, o en una rama propia si prefieres mantener intacta la rama académica.

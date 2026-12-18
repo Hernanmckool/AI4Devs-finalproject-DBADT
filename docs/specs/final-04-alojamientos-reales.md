@@ -1,7 +1,7 @@
 # SPEC-EF-04 — Directorio de alojamientos reales
 
 > **Estado:** aprobada por el responsable del proyecto el 2026-12-18 (decisiones en §2; registro en [`prompts.md`](../../prompts.md) §11). **Implementada y certificada** el 2026-12-18: evidencia en [`docs/delivery/evidence/ef4`](../delivery/evidence/ef4/README.md) y fuentes en [`docs/data/accommodations-sources.md`](../data/accommodations-sources.md).
-> **Rama:** `feature/alojamientos-reales`, creada desde `959782f`. Es un worktree independiente: no toca `final-project-hppy` ni la iteración de Motion sin commit.
+> **Rama:** desarrollada en `feature/alojamientos-reales`, creada desde `959782f`, que se conserva como respaldo local. **Integrada en `final-project-hppy` el 2026-12-18** con un único commit squash, sin traer su historial: el commit `9285226` de esa rama contenía dos nombres de anfitriones en una evidencia (ver [`integracion`](../delivery/evidence/integracion/README.md)). **Publicables tras la revisión de calidad (D-EF-25): 3.** Los otros 4 que antes figuraban como verificados quedan pendientes.
 > **Relación con otras specs:**
 > - Amplía [SPEC-E2-01](entrega-2-solicitud-alojamiento.md) (HU-002) y [SPEC-EF-00](final-00-decisiones.md) (D-EF-06).
 > - Sigue el sistema visual de [SPEC-EF-03](final-03-diseno-frontend.md).

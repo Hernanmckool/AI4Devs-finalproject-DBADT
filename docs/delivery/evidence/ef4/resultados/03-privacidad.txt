@@ -2,6 +2,11 @@ $ URL de Airbnb en datos y frontend (deben ser 0)
 0
 $ nombres de anfitriones de los anuncios excluidos en el repositorio (deben ser 0)
 1
+  (nota de la integración, 2026-12-18: este 1 es el resultado de la ejecución original y
+  no se pudo atribuir a ningún archivo versionado. `git grep` sobre el árbol de 33ea6e6
+  y sobre el árbol integrado en final-project-hppy da 0. El historial del commit 9285226
+  sí contenía dos nombres; por eso la integración se hizo con squash, sin ese commit:
+  docs/delivery/evidence/integracion/README.md)
 $ teléfonos y correos en los datos versionados (deben ser 0)
 0
 $ RIF en los datos versionados (deben ser 0: no se publican)

@@ -16,11 +16,13 @@ El MVP está desarrollado con **Next.js y TypeScript** para el frontend, **Go (G
 
 **0.5. URL del repositorio:** https://github.com/Hernanmckool/AI4Devs-finalproject-DBADT
 
-> **Estado del proyecto (Entrega Final, 2026-12-17):** MVP ejecutable en local. Cubre las tres historias representativas:
+> **Estado del proyecto (Entrega Final, actualizado el 2026-12-18):** MVP ejecutable en local. Cubre las tres historias representativas:
 >
 > - **HU-001:** catálogo de 11 atractivos reales con fotografías auténticas y su crédito, búsqueda, filtros y paginación, en `/atractivos`.
-> - **HU-002:** solicitud de alojamiento sin registro, en `/alojamientos`.
+> - **HU-002:** solicitud de alojamiento sin registro, en `/alojamientos`. La misma página muestra además un **directorio de alojamientos reales verificados** (SPEC-EF-04): Lidotel Barquisimeto, Hotel Trinitarias Suites y Biotel Suites. Solo enlazan a su sitio oficial y **no admiten solicitudes**. Las solicitudes siguen limitadas a los alojamientos de demostración.
 > - **HU-003:** panel `ADMIN` con login, bandeja filtrable y confirmación o rechazo atómicos, en `/admin/solicitudes`.
+>
+> Home y Atractivos usan animaciones con Motion que respetan `prefers-reduced-motion` ([`docs/design/motion.md`](docs/design/motion.md)).
 >
 > Rama: `final-project-hppy`. **Aún no se ha publicado en GitHub ni está desplegado.** Funcionalidades, limitaciones, resultados de pruebas y guion de demostración en [`docs/delivery/final/`](docs/delivery/final/README.md). Mapa, recorridos, cuentas de turista y pagos siguen documentados pero fuera del MVP. La documentación de las Entregas 1 y 2 se conserva como base.
 
@@ -276,7 +278,15 @@ Cuenta de administración (HU-003). No hay registro público: completa `ADMIN_EM
 make admin-create # crea el ADMIN con bcrypt; si el correo ya existe, falla sin modificarlo
 ```
 
-El seed crea dos alojamientos activos (*Hotel Crepúsculo Demo*, *Posada Cardenalito Demo*), uno inactivo y un tour. Todos son ficticios. Para volver a empezar: `make db-reset`, que es **destructivo** porque ejecuta los `*.down.sql`.
+El seed crea dos alojamientos activos (*Hotel Crepúsculo Demo*, *Posada Cardenalito Demo*), uno inactivo y un tour. Todos son ficticios y llevan la etiqueta «Demostración».
+
+**Directorio de alojamientos reales (opcional, SPEC-EF-04).** Carga los establecimientos verificados desde `database/data/`:
+
+```bash
+make directory-load APPLY=1   # importa candidatos, aplica el registro de verificación y publica los VERIFICADO
+```
+
+Sin `APPLY=1`, el comando solo simula. Resultado esperado: 3 publicados en el directorio, 44 pendientes y 3 descartados. Sin este paso, `/alojamientos` muestra solo los dos demo. Los reales nunca admiten solicitudes: lo impiden la base de datos (`accommodations_booking_authorized_chk`) y la API (`404 SERVICE_NOT_AVAILABLE`). Si la base ya existía antes de las migraciones `000004` y `000005`, no uses `make db-migrate`: sigue [`docs/delivery/evidence/ef4/README.md`](docs/delivery/evidence/ef4/README.md#integración-posterior-con-la-rama-de-motion). Para volver a empezar: `make db-reset`, que es **destructivo** porque ejecuta los `*.down.sql`.
 
 #### 3. API Go (terminal 1)
 
@@ -285,7 +295,7 @@ El seed crea dos alojamientos activos (*Hotel Crepúsculo Demo*, *Posada Cardena
 #   openssl rand -base64 48   → pégalo en AUTH_SECRET=
 make api          # cd backend && go run ./cmd/api  (lee DATABASE_URL, API_PORT y AUTH_SECRET de .env)
 curl -s localhost:8080/healthz                     # {"status":"ok"}  (usa tu API_PORT)
-curl -s localhost:8080/api/v1/accommodations       # 2 alojamientos activos
+curl -s localhost:8080/api/v1/accommodations       # 2 demo (+ 3 del directorio si ejecutaste directory-load)
 ```
 
 #### 4. Frontend Next.js (terminal 2)
@@ -302,7 +312,7 @@ Next.js reenvía `/api/v1/*` a `API_URL` (D-E2-03). **`API_URL` es obligatoria y
 #### 5. Verificación manual del flujo
 
 0. Abre `http://localhost:3000` (o tu `WEB_PORT`): la home enlaza a `/atractivos` (HU-001) y a `/alojamientos`.
-1. Abre `/alojamientos`: aparecen los dos alojamientos activos y el inactivo no se muestra.
+1. Abre `/alojamientos`: aparecen los dos alojamientos demo con la etiqueta «Demostración» y el inactivo no se muestra. Si cargaste el directorio, debajo aparecen los tres reales con su enlace «Sitio oficial» y sin botón de reserva. Los filtros por tipo y localidad quedan en la URL.
 2. Pulsa **Solicitar reserva** en uno de ellos y completa nombre, correo, fechas (salida posterior a entrada) y personas.
 3. Pulsa **Enviar solicitud**. La pantalla muestra **Solicitud recibida**, el número de referencia y el estado `PENDING`, y aclara que no confirma disponibilidad ni genera pago.
 4. Comprueba la persistencia:
@@ -321,7 +331,7 @@ make test-unit          # Go: controller + service con repositorio doble (sin BD
 make test-integration   # Go + PostgreSQL real; RECREA la base de TEST_DATABASE_URL (debe terminar en _test)
 # E2E: requiere db, api y web-prod en marcha (pasos 2-4)
 cd tests/e2e && npm ci && npx playwright install chromium && cd ../..
-make test-e2e           # usa WEB_URL o http://localhost:$WEB_PORT; 25 tests: 24 pasan y E2E-A05 se omite
+make test-e2e           # usa WEB_URL o http://localhost:$WEB_PORT; 33 tests: 32 pasan y E2E-A05 se omite
                         # salvo con E2E_API_DOWN_URL (docs/architecture/testing-strategy.md)
 ```
 
@@ -692,6 +702,8 @@ Los controles de seguridad, la comparación de alternativas de autenticación y 
 
 ### 2.6. Tests
 
+**Pruebas de la versión integrada (Motion y directorio de alojamientos, 2026-12-18):** unitarias Go, 31 pruebas de nivel superior en 4 paquetes; integración, 35 pruebas en 3 de 3 ejecuciones; E2E, 32 pasan y 1 se omite (A05); con `E2E_API_DOWN_URL`, 33 de 33; con `--repeat-each=3`, 99 de 99. Typecheck, build, `govulncheck`, `npm audit` y lint OpenAPI sin hallazgos. Detalle en [`docs/delivery/evidence/integracion/`](docs/delivery/evidence/integracion/README.md).
+
 **Pruebas ejecutadas en la Entrega Final (F8, 2026-12-17)**, con las salidas completas en [`docs/delivery/final/resultados/`](docs/delivery/final/resultados/):
 
 | Suite | Resultado |
@@ -959,7 +971,7 @@ A continuación se resumen las **4 operaciones** del contrato, especificadas med
 | `GET /api/v1/attractions` | Público | `q`, `category`, `page`, `limit` | `200` con colección paginada de atractivos activos | `400` parámetros inválidos, `500` error interno |
 | `POST /api/v1/booking-requests` | Público | Tipo de recurso por referencia exclusiva a alojamiento o tour; contacto, fechas y participantes | `201`, identificador y `PENDING` | `400` validación, `404` recurso ausente/inactivo, `500` error interno |
 | `PATCH /api/v1/booking-requests/{id}/status` | Solo `ADMIN` | UUID y nuevo estado `CONFIRMED` o `REJECTED` | `200` estado actualizado de manera atómica | `400`, `401`, `403`, `404`, `409`, `500` |
-| `GET /api/v1/accommodations` | Público | — | `200` con los alojamientos activos: `id`, `name`, `accommodation_type`, `address`, `description` | `500` error interno |
+| `GET /api/v1/accommodations` | Público | `type`, `locality` (opcionales) | `200` con los alojamientos activos: demo con solicitud habilitada y reales del directorio con `official_url` y `verified_at` (SPEC-EF-04) | `500` error interno |
 | `GET /api/v1/categories` | Público | — | `200` con todas las categorías (`name`, `slug`) ordenadas por nombre (D-EF-04) | `500` error interno |
 | `POST /api/v1/auth/login` | Público | `email`, `password` | `200` con un JWT con expiración (D-EF-01, D-EF-02) | `400` validación, `401` credenciales no válidas, `500` |
 | `GET /api/v1/booking-requests` | Solo `ADMIN` | `status`, `service_type`, `from`, `to`, `page`, `limit` | `200` con solicitudes paginadas, contacto y observaciones (D-EF-02) | `400`, `401`, `403`, `500` |

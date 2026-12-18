@@ -1,0 +1,8 @@
+go version go1.26.12 darwin/arm64
+gofmt -l: []
+go vet: ok
+ok  	github.com/Hernanmckool/AI4Devs-finalproject-DBADT/backend/internal/config	0.006s
+ok  	github.com/Hernanmckool/AI4Devs-finalproject-DBADT/backend/internal/controllers	19.972s
+ok  	github.com/Hernanmckool/AI4Devs-finalproject-DBADT/backend/internal/directory	0.011s
+ok  	github.com/Hernanmckool/AI4Devs-finalproject-DBADT/backend/internal/services	0.737s
+pruebas de nivel superior: 31 pasan, 0 fallan u omitidas

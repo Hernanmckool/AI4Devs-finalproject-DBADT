@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Reveal from "@/components/motion/Reveal";
 import EmptyState from "@/components/ui/EmptyState";
 import Notice from "@/components/ui/Notice";
 import { filterOptions, formatVerifiedDate, readFilters, typeLabel } from "@/lib/accommodations";
+import { staggerDelay } from "@/lib/motion";
 import { listAccommodations } from "@/services/api";
 import type { Accommodation } from "@/types/api";
 import buttons from "@/components/ui/Button.module.css";
@@ -104,7 +106,7 @@ export default async function AccommodationsPage({ searchParams }: PageProps) {
           </section>
 
           <section className={styles.section} aria-labelledby="directorio">
-            <div className={styles.sectionHead}>
+            <Reveal className={styles.sectionHead}>
               <h2 id="directorio" className={styles.sectionTitle}>
                 Directorio verificado
               </h2>
@@ -113,7 +115,7 @@ export default async function AccommodationsPage({ searchParams }: PageProps) {
                 publicación independiente reciente. La reserva se gestiona directamente con cada establecimiento: aquí no
                 publicamos precios ni disponibilidad.
               </p>
-            </div>
+            </Reveal>
             {directory.length === 0 ? (
               <p className={styles.none}>
                 {filtered
@@ -123,32 +125,35 @@ export default async function AccommodationsPage({ searchParams }: PageProps) {
             ) : (
               <ul className={styles.directory} aria-label="Directorio de alojamientos verificados">
                 {directory.map((a, i) => (
-                  <li key={a.id} className={styles.entry} style={{ "--order": i } as React.CSSProperties}>
-                    <p className={styles.type}>
-                      {typeLabel(a.accommodation_type)}
-                      {a.locality && <span className={styles.meta}> · {a.locality}</span>}
-                    </p>
-                    <h3 className={styles.entryName}>{a.name}</h3>
-                    {a.zone && <p className={styles.zone}>{a.zone}</p>}
-                    {a.verified_at && (
-                      <p className={styles.verified}>
-                        <span className={styles.verifiedMark} aria-hidden="true" />
-                        Verificado el {formatVerifiedDate(a.verified_at)}{" "}
-                        {a.verification_method === "CONTACTO_DIRECTO" ? "con el establecimiento" : "en su sitio oficial"}
+                  <li key={a.id} className={styles.entry}>
+                    {/* Revelado al hacer scroll, como en Atractivos (docs/design/motion.md). */}
+                    <Reveal className={styles.entryBody} delay={staggerDelay(i)}>
+                      <p className={styles.type}>
+                        {typeLabel(a.accommodation_type)}
+                        {a.locality && <span className={styles.meta}> · {a.locality}</span>}
                       </p>
-                    )}
-                    {a.official_url && (
-                      <a
-                        className={styles.official}
-                        href={a.official_url}
-                        target="_blank"
-                        rel="noopener noreferrer nofollow"
-                      >
-                        Sitio oficial
-                        <span className="sr-only"> de {a.name} (se abre en una pestaña nueva)</span>
-                        <span aria-hidden="true"> ↗</span>
-                      </a>
-                    )}
+                      <h3 className={styles.entryName}>{a.name}</h3>
+                      {a.zone && <p className={styles.zone}>{a.zone}</p>}
+                      {a.verified_at && (
+                        <p className={styles.verified}>
+                          <span className={styles.verifiedMark} aria-hidden="true" />
+                          Verificado el {formatVerifiedDate(a.verified_at)}{" "}
+                          {a.verification_method === "CONTACTO_DIRECTO" ? "con el establecimiento" : "en su sitio oficial"}
+                        </p>
+                      )}
+                      {a.official_url && (
+                        <a
+                          className={styles.official}
+                          href={a.official_url}
+                          target="_blank"
+                          rel="noopener noreferrer nofollow"
+                        >
+                          Sitio oficial
+                          <span className="sr-only"> de {a.name} (se abre en una pestaña nueva)</span>
+                          <span aria-hidden="true"> ↗</span>
+                        </a>
+                      )}
+                    </Reveal>
                   </li>
                 ))}
               </ul>

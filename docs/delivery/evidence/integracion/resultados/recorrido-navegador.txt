@@ -1,0 +1,10 @@
+home: animaciones activas al cargar=7; cabecera tras scroll data-overlay=null
+atractivos?q=obelisco: 1 resultado(s) [Obelisco de Barquisimeto]
+alojamientos: directorio=3 [Biotel Suites, Hotel Trinitarias Suites, Lidotel Barquisimeto]
+  botones de reserva en el directorio=0
+  con solicitud=2; etiquetas Demostración=2
+reserva demo: referencia=b3f14fb7-8185-4ded-88da-a0d4f632e26b; PENDING visible=true
+admin: bandeja abierta; solicitud nueva visible=true
+admin: solicitud confirmada
+admin: tras cerrar sesión /admin/solicitudes → /admin/login
+capturas en ../../docs/delivery/evidence/integracion

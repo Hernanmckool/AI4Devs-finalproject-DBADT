@@ -100,7 +100,7 @@ test("movimiento: la cabecera del home es transparente arriba y sólida al bajar
 });
 
 test("movimiento: tras recorrer la página no queda contenido oculto ni recortado", async ({ page }) => {
-  for (const path of ["/", "/atractivos?limit=100"]) {
+  for (const path of ["/", "/atractivos?limit=100", "/alojamientos"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     for (let i = 0; i < 40; i++) {

@@ -126,3 +126,39 @@ test("EF4-AC07: la API rechaza una solicitud a un alojamiento de directorio y no
   expect((await res.json()).error).toBe("SERVICE_NOT_AVAILABLE");
   expect(await count()).toBe(before);
 });
+
+// EF4-AC13: los alojamientos reales que la API publica (no la ficha ficticia de esta prueba)
+// aparecen en /alojamientos con su enlace oficial, sin botón de reserva y sin la etiqueta
+// de demostración; su página de solicitud es 404. Los dos demo conservan su etiqueta.
+// En una instalación nueva no hay reales hasta ejecutar `make directory-load APPLY=1`:
+// entonces la prueba se omite y Playwright lo informa como skipped.
+test("EF4-AC13: los alojamientos reales publicados se ven sin botón de reserva", async ({ page, request }) => {
+  type Item = { id: string; name: string; listing_mode: string; is_demo: boolean; official_url?: string | null };
+  const res = await request.get("/api/v1/accommodations");
+  expect(res.ok()).toBeTruthy();
+  const items = ((await res.json()).data as Item[]).filter((a) => !a.name.includes(" E2E "));
+  const real = items.filter((a) => a.listing_mode === "DIRECTORIO" && !a.is_demo);
+  const demos = items.filter((a) => a.is_demo);
+  test.skip(real.length === 0, "No hay alojamientos reales cargados (make directory-load APPLY=1)");
+
+  await page.goto("/alojamientos");
+  const directory = page.getByRole("list", { name: "Directorio de alojamientos verificados" });
+  for (const a of real) {
+    const entry = directory.getByRole("listitem").filter({ has: page.getByRole("heading", { name: a.name, exact: true }) });
+    await expect(entry, a.name).toHaveCount(1);
+    await expect(entry.getByRole("link", { name: /Sitio oficial/ })).toHaveAttribute("href", a.official_url!);
+    await expect(entry.getByRole("link", { name: /Solicitar reserva/ })).toHaveCount(0);
+    await expect(entry.getByText("Demostración")).toHaveCount(0);
+  }
+
+  const bookable = page.getByRole("list", { name: "Alojamientos disponibles" });
+  for (const a of demos) {
+    const card = bookable.getByRole("listitem").filter({ hasText: a.name });
+    await expect(card.getByText("Demostración"), a.name).toBeVisible();
+  }
+  for (const a of real) {
+    await expect(bookable.getByText(a.name, { exact: true }), a.name).toHaveCount(0);
+    const solicitar = await page.goto(`/alojamientos/${a.id}/solicitar`);
+    expect(solicitar?.status(), a.name).toBe(404);
+  }
+});
