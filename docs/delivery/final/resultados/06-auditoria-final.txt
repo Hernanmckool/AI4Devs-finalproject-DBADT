@@ -1,0 +1,74 @@
+Auditoría final de la entrega (2026-12-18)
+==========================================
+
+Commit auditado: 959782f (final-project-hppy), sobre un clon limpio en una carpeta temporal.
+Esta nota y las correcciones de prompts.md y guion-demo.md van en el commit siguiente, que
+solo cambia documentación.
+Entorno: macOS 15 (Apple Silicon), Docker Compose 2.24.5, Go 1.26.12 (toolchain fijada), Node 24.16.
+
+Aislamiento
+-----------
+- El .env se creó desde .env.example, con PostgreSQL en 5435, la API en 8090 y la web en 3010.
+  AUTH_SECRET se generó con openssl y el ADMIN usa un correo ficticio (*.example.test).
+- La base corrió en un contenedor y un volumen propios, con COMPOSE_PROJECT_NAME y un override
+  que solo cambia container_name. Esto hizo falta porque en este equipo ya existe
+  "descubre-db". En una máquina nueva no se necesita.
+- No se tocaron la base de desarrollo ni los contenedores de otros proyectos
+  (piletero-*, marketplace_*): siguen en marcha con su tiempo de actividad previo.
+
+Instalación siguiendo README §1.4
+---------------------------------
+make db-up                    OK
+make db-migrate               OK (000001-000003)
+make db-seed (dos veces)      OK; la segunda vez, INSERT 0 0 (idempotente)
+make admin-create             OK, contraseña con bcrypt de coste 12 ($2a$12$)
+make admin-create (repetido)  Falla: "ya existe una cuenta con ese correo; no se modificó"
+make db-rollback              0 tablas
+make db-migrate + db-seed     8 tablas; 3 alojamientos (2 activos), 11 atractivos, 7 categorías
+make api / make web-prod      /healthz {"status":"ok"}; build "Compiled successfully"
+
+Pruebas
+-------
+gofmt -l / go vet ./...       sin hallazgos
+make test-unit                3 paquetes ok; 22 pruebas de nivel superior, todas pasan
+make test-integration ×3      30 pasan, 0 fallan y 0 omitidas en cada ejecución
+govulncheck v1.1.4            No vulnerabilities found.
+npm audit (frontend y E2E)    found 0 vulnerabilities
+npm run typecheck             sin errores
+make test-e2e                 24 pasan, 1 omitida (E2E-A05, sin E2E_API_DOWN_URL)
+make test-e2e + A05           25 pasan (segunda instancia con API_URL=http://127.0.0.1:9)
+--repeat-each=3 + A05         75 pasan
+redocly lint (1.25.0)         válido, 10 advertencias de estilo; la copia de README §4 es idéntica
+Rutas frente a contrato       7 operaciones en router.go = 7 rutas en openapi.yaml
+
+Recorrido manual de las historias contra la API
+-----------------------------------------------
+HU-001  GET /attractions?q=obelisco → 200, 1 resultado. GET /categories → 200.
+        Página fuera de rango y categoría inexistente → 200 sin error (D-EF-03).
+HU-002  Fechas invertidas → 400 "La fecha de salida debe ser posterior a la fecha de entrada."
+        Solicitud válida → 201, estado PENDING, con referencia.
+        Servicio inexistente → 404.
+        Fecha pasada → 201: limitación conocida (A12, pendiente).
+HU-003  Sin token, con token falso o con credencial errónea → 401.
+        Login correcto → JWT.
+        Bandeja PENDING → 200. PATCH sin token → 401.
+        Confirmar → 200. Segunda resolución → 409 INVALID_STATUS_TRANSITION, con el estado actual.
+        Cuenta desactivada → 401 con el mismo token. Rol cambiado a TOURIST → 403.
+        /admin/solicitudes sin cookie → 307 a /admin/login.
+Log de la API: 0 apariciones de la contraseña, del JWT o del correo de contacto.
+
+Secretos
+--------
+- Ningún .env versionado en ninguna rama; solo .env.example, con AUTH_SECRET, ADMIN_EMAIL y
+  ADMIN_PASSWORD vacíos.
+- Los valores de AUTH_SECRET, ADMIN_EMAIL y ADMIN_PASSWORD del .env local de desarrollo no
+  aparecen en el historial (git log -S: 0).
+- El único "eyJ…" del árbol es el ejemplo truncado del contrato OpenAPI.
+
+Limitaciones registradas
+------------------------
+- E2E-A05 se omite si no se levanta la segunda instancia.
+- HU-002: los tours se solicitan por API (201), pero no tienen pantalla pública.
+  Las fechas pasadas se aceptan (A12).
+- README §7 documenta un solo PR (PR-001, documental). No se ha creado ningún Pull Request.
+- No hay vídeo grabado, CI ni despliegue.

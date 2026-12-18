@@ -1447,6 +1447,8 @@ y el acceso de LIDR-AI4Devs.
 | Entrega 1: validación | `@redocly/cli@1.25.0`, `@mermaid-js/mermaid-cli@11.4.0` (autorizados de forma temporal) | Validación del OpenAPI y de los diagramas | `docs/ai/traceability.md` §4 |
 | Entrega 2: spec, código, pruebas y docs (2026-11-19) | **Claude Code + Claude Opus 5.5** | Spec SPEC-E2-01, migración, seed, API Go/Chi, Next.js, pruebas, verificación y documentación | §8, Prompts 1–3 |
 | Entrega 2: verificación | Go `testing`/`httptest`, PostgreSQL 16 en Docker, Playwright 1.65.1 (Chromium), `@redocly/cli@1.25.0` | Pruebas unitarias, de integración y E2E; lint del contrato | README §2.6 |
+| Entrega Final: specs, código, pruebas y docs (2026-12-10 a 2026-12-18) | **Claude Code (CLI) + Claude Opus 5.5**, en modo agente en macOS 15 | Specs SPEC-EF-00 a 03, backend, panel, rediseño, certificación F8 y auditoría final | §10 |
+| Entrega Final: verificación | Go `testing`, PostgreSQL 16, Playwright, `govulncheck` v1.1.4, `npm audit`, `@redocly/cli@1.25.0`, cobertura de Go | Pruebas, análisis de vulnerabilidades y cobertura | `docs/delivery/final/resultados/` |
 
 ### 9.2. Contexto y controles usados realmente
 
@@ -1485,7 +1487,8 @@ y el acceso de LIDR-AI4Devs.
 ### 9.5. Resultados reales frente a mecanismos previstos
 
 - **Real:** el código de `backend/`, `frontend/`, `database/` y `tests/e2e/`; las pruebas y su resultado (README §2.6); la captura de evidencia generada por el E2E; la validación con Redocly.
-- **Previsto (no existe todavía):** harness de agentes, OpenSpec, CI con guardrails, `govulncheck`, medición de cobertura, revisión adversarial, despliegue en Coolify y backups.
+- **Previsto (no existe todavía):** harness de agentes, OpenSpec, CI con guardrails, despliegue en Coolify y backups.
+- **Incorporado en la Entrega Final:** `govulncheck`, medición de cobertura de `internal/services`, pruebas de mutación puntuales y una auditoría final contra los requisitos sobre un clon limpio (§10, Prompt 11). La revisión humana sigue siendo la del responsable; no hubo revisión independiente por otra persona.
 
 ## 10. Entrega Final — Recuperación en macOS, plan de cierre, F0 y F1
 
@@ -1703,3 +1706,28 @@ elegir la alternativa conservadora y documentarla. Informe de cierre único.
 - **Documentación:** se actualizaron el README, las historias, el modelo de datos y la trazabilidad, y se creó `docs/delivery/final/`.
 - **Sin vídeo:** no se grabó ninguno; hay un guion.
 - **Sin publicar:** la rama no se ha publicado.
+
+### Prompt 11 — Auditoría definitiva de la entrega (2026-12-18)
+
+```text
+Verificar el estado real del proyecto contra la consigna y dejarlo listo para presentar,
+sin funcionalidades nuevas. Alcance congelado en HU-001, HU-002 y HU-003: Motion, el
+directorio de hoteles reales, mapas y tours no son requisitos. Matriz REQUISITO | EVIDENCIA |
+ESTADO | BRECHA | ACCIÓN; pruebas reales sobre el commit a entregar; instalación siguiendo el
+README como un evaluador nuevo; revisión de prompts.md. Sin push, sin PR, sin merge a main.
+```
+
+**Uso real:**
+
+- **Decisión humana:** congelar el alcance y dejar fuera de la entrega dos trabajos posteriores a F8, sin integrarlos:
+  - el rediseño con animaciones (Motion), sin commit;
+  - el directorio de alojamientos reales, en la rama local `feature/alojamientos-reales`.
+- **Instalación desde cero:** clon limpio de `final-project-hppy` en una carpeta temporal, `.env` creado desde `.env.example` y los pasos del README §1.4 en orden, con puertos libres y una base PostgreSQL propia, sin tocar la de desarrollo.
+  - `db-migrate`, `db-seed` dos veces (idempotente), `admin-create` y su rechazo de un correo repetido.
+  - `db-rollback` (0 tablas), `db-migrate` (8 tablas).
+- **Verificación:** unitarias, integración ×3, E2E (normal, con A05 y `--repeat-each=3`), typecheck, build, `govulncheck`, `npm audit`, lint OpenAPI, recorrido de las tres historias contra la API y comprobación de `401`, `403` y `409`. Resultados en `docs/delivery/final/resultados/06-auditoria-final.txt`.
+- **Inconsistencias corregidas por la auditoría:**
+  - §9.5 seguía listando `govulncheck` y la cobertura como mecanismos previstos, aunque F8 los ejecutó.
+  - §9.1 no tenía la fila de la Entrega Final.
+  - El guion de demostración resumía el E2E como "25 en verde". Sin la segunda instancia de A05, el resultado es 24 que pasan y 1 omitida.
+
