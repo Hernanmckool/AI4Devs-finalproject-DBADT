@@ -107,5 +107,25 @@ Las de Atractivos están en [`../motion/`](../motion/README.md).
 
 ## 6. Limitaciones
 
-- La bandeja del panel acumula solicitudes `PENDING` que dejan las pruebas E2E de reservas y este recorrido. Todas usan correos `example.com` o `example.test`. Es el comportamiento previo de esas pruebas.
+- Las pruebas E2E de reservas dejan sus solicitudes en la base de desarrollo. Es su comportamiento previo; las de administración sí borran las suyas.
 - Los cuatro pendientes no se publicarán hasta que tengan una fuente independiente leída de primera mano.
+
+## 7. Limpieza previa a la publicación (2026-12-19)
+
+- **Solicitudes de prueba.** La base de desarrollo tenía 78 solicitudes, todas sintéticas sin ambigüedad: dominios reservados `example.com` y `example.test`, sin teléfono ni observaciones.
+
+  | Origen | Nombre | Correo | Cantidad |
+  |---|---|---|---|
+  | E2E de reservas | «Visitante E2E» | `e2e+<marca de tiempo>@example.com` | 71 |
+  | Recorridos de verificación | «Visitante Verificación» / «Verificacion Integracion» | `verificacion@example.com` / `verif@example.test` | 5 |
+  | Script de capturas de F2 | «Captura F2» | `captura-f2@example.com` | 2 |
+
+  Antes de borrar se exportaron a CSV, fuera del repositorio. Se eliminaron con un filtro exacto por nombre y correo, y no quedó ninguna solicitud real ni ambigua. Las que dejó la última ronda de pruebas se borraron con el mismo filtro. Resultado: 0 solicitudes.
+- **Comprobación tras la limpieza:**
+  - los 3 reales siguen publicados y devuelven `404 SERVICE_NOT_AVAILABLE` en la API y 404 en `/solicitar`;
+  - los 2 demo aceptan solicitudes (201 `PENDING`);
+  - E2E 33 de 33 con A05 e integración 35 de 35.
+- **Evidencias.** Las de Motion e integración suman unos 40 MB, de los que 6 MB son los dos vídeos. La documentación cita todos los archivos, por su nombre o sin la extensión, así que no se eliminó ninguno.
+  - Una cuantización a paleta, con mismos nombres y dimensiones, bajaría los PNG de 32 a 10 MB sin pérdida visible.
+  - No se aplicó en un commit nuevo: los originales ya están en `df2ad83` y `3581ba9`, y el push enviaría ambas versiones (unos 62 MB en lugar de 52 MB).
+  - La única forma de reducir el peso publicado es reescribir esos commits locales antes del primer push. Queda a decisión del responsable.

@@ -1817,3 +1817,22 @@ reduce los publicables, usar solo los verificados e informar los pendientes.
   Ninguno afectaba a la aplicación.
 - **Control de permisos:** el clasificador del modo automático bloqueó un `UPDATE` de prueba sobre la base de desarrollo, que buscaba demostrar la restricción de autorización. No se intentó saltar el bloqueo: esa regla ya la cubre la prueba de integración D03, en la base de test.
 - **Resultados:** `docs/delivery/evidence/integracion/README.md`.
+
+### Prompt — Limpieza controlada antes de publicar (2026-12-19)
+
+```text
+Aprobada la integración (3581ba9). Limpieza final: eliminar solo las solicitudes de pruebas
+identificables sin ambigüedad; revisar los ~40 MB de evidencias conservando las capturas
+necesarias y las referenciadas; confirmar reales sin reserva y demo con reserva; pruebas
+afectadas; Git limpio; commit de cierre solo si cambian archivos. Sin push, PR ni Typeform.
+```
+
+**Uso real:**
+
+- **Solicitudes:** se borraron las 78 de prueba, con un filtro exacto por nombre y correo (dominios reservados), después de exportarlas fuera del repositorio. No había solicitudes reales.
+- **Hallazgo de la IA sobre las evidencias:**
+  - recomprimir los PNG en un commit nuevo aumentaría el tamaño del push, porque los originales ya están en commits locales anteriores;
+  - se deshizo la compresión;
+  - se documentó que reducir el peso exige reescribir esos commits, decisión que corresponde al responsable.
+- **Verificación:** reales con `404 SERVICE_NOT_AVAILABLE`, demo con 201 `PENDING`, E2E 33 de 33 e integración 35 de 35.
+
