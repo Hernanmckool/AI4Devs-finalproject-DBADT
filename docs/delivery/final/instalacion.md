@@ -25,7 +25,7 @@ Edita `.env`:
 
 1. **Puertos.** Los valores por defecto son 5433, 8080 y 3000. Si están ocupados, cambia `POSTGRES_PORT`, `API_PORT` y `WEB_PORT` y los puertos de `DATABASE_URL`, `TEST_DATABASE_URL` y `API_URL`. No hay valores implícitos: `make` se detiene si falta alguno, para no usar por error los servicios de otro proyecto.
 2. **`AUTH_SECRET`.** Genéralo con `openssl rand -base64 48` y pégalo. Sin él, la API no arranca.
-3. **Cuenta de administración de demostración.** Elige `ADMIN_EMAIL` y `ADMIN_PASSWORD` (al menos 12 caracteres). Son **credenciales configurables**: el repositorio no incluye ninguna.
+3. **Cuenta de administración de demostración.** Para una instalación local aislada, usa los valores ficticios del README §1.4: `ADMIN_EMAIL=admin.demo@example.com` y `ADMIN_PASSWORD=Demo-Local-2026`. También puedes elegir otros, siempre con al menos 12 caracteres. La cuenta la crea `make admin-create`; el repositorio no incluye ninguna ya creada. **No uses estos valores en un despliegue público.**
 
 Escribe los valores sin espacios ni comillas: este archivo lo leen tanto `make` como `set -a; . ./.env`.
 

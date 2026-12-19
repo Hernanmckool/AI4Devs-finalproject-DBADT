@@ -257,10 +257,22 @@ git switch final-project-hppy
 cp .env.example .env          # credenciales solo de desarrollo; .env no se versiona. Ajusta los puertos si hace falta
 ```
 
-**Credenciales de prueba:** el repositorio **no incluye ninguna credencial de administración**. Se configuran en tu `.env`:
+**Credenciales de demostración (solo para una instalación local aislada).** El repositorio no incluye ninguna cuenta creada: la crea `make admin-create` (paso 2) con los valores de tu `.env`. Para evaluar en local, edita `.env` y completa estas tres variables:
 
-- `ADMIN_EMAIL` y `ADMIN_PASSWORD` (al menos 12 caracteres) para la cuenta de demostración, que crea `make admin-create` (paso 2);
-- `AUTH_SECRET`, generado con `openssl rand -base64 48` (paso 3).
+```bash
+ADMIN_EMAIL=admin.demo@example.com
+ADMIN_PASSWORD=Demo-Local-2026
+AUTH_SECRET=<pega aquí la salida de: openssl rand -base64 48>
+```
+
+| Campo | Valor de demostración |
+|---|---|
+| Correo | `admin.demo@example.com` |
+| Contraseña | `Demo-Local-2026` (15 caracteres; el mínimo es 12) |
+
+> **Advertencia:** estos datos son ficticios y públicos, porque están en este README. Úsalos solo en tu máquina, con la base local de Docker. **No los uses en ningún despliegue público ni en una base compartida:** allí cualquiera podría entrar al panel. En un despliegue, define una cuenta propia con `ADMIN_EMAIL` y `ADMIN_PASSWORD` como variables secretas de la plataforma. Escribe los valores sin comillas ni espacios: `make` y `set -a; . ./.env` leen el mismo archivo.
+
+`AUTH_SECRET` firma las sesiones. Es obligatorio, debe tener al menos 32 bytes, y sin él la API no arranca: genera el tuyo y no lo compartas.
 
 La parte pública (atractivos, alojamientos, solicitud) no requiere iniciar sesión. PostgreSQL local usa las credenciales de desarrollo de `.env.example`: usuario `descubre`, contraseña `descubre_dev`, base `descubre`.
 
@@ -309,20 +321,47 @@ Next.js reenvía `/api/v1/*` a `API_URL` (D-E2-03). **`API_URL` es obligatoria y
 
 **Modo desarrollo (`make web`, `next dev`):** arranca y sirve el flujo, y lo comprobé de forma manual. Tiene una limitación: cada ruta se compila en su primera visita. Con el repositorio en un disco de Windows montado en WSL (`/mnt/c`), esa compilación tardó más de 5 s y el E2E falló en la primera ejecución, mientras que la siguiente pasó. Por eso el E2E y la verificación de esta entrega usan `make web-prod`.
 
-#### 5. Verificación manual del flujo
+#### 5. Verificación manual de las tres historias
 
-0. Abre `http://localhost:3000` (o tu `WEB_PORT`): la home enlaza a `/atractivos` (HU-001) y a `/alojamientos`.
-1. Abre `/alojamientos`: aparecen los dos alojamientos demo con la etiqueta «Demostración» y el inactivo no se muestra. Si cargaste el directorio, debajo aparecen los tres reales con su enlace «Sitio oficial» y sin botón de reserva. Los filtros por tipo y localidad quedan en la URL.
-2. Pulsa **Solicitar reserva** en uno de ellos y completa nombre, correo, fechas (salida posterior a entrada) y personas.
-3. Pulsa **Enviar solicitud**. La pantalla muestra **Solicitud recibida**, el número de referencia y el estado `PENDING`, y aclara que no confirma disponibilidad ni genera pago.
-4. Comprueba la persistencia:
+Requisitos: pasos 1 a 4 completados, con la API y la web en marcha. Abre `http://localhost:3000`, o tu `WEB_PORT`. La cabecera enlaza a **Atractivos** y **Alojamientos**, y el pie a **Administración**.
+
+**HU-001 — Explorar atractivos (sin iniciar sesión)**
+
+1. Pulsa **Atractivos** en la cabecera, o abre `/atractivos`. Aparecen los 11 atractivos reales, cada uno con nombre, descripción, ubicación y fotografía con su crédito (autor, licencia y enlace «Ver original»).
+2. **Buscar.** Escribe `obelisco` en «Buscar por nombre» y pulsa **Buscar**. Solo aparece «Obelisco de Barquisimeto», y la URL incluye `q=obelisco`.
+3. **Filtrar.** Vuelve al catálogo completo pulsando **Atractivos** en la cabecera y elige la categoría **Histórico**. Aparecen 4 atractivos (entre ellos el Obelisco y la Plaza Bolívar), la URL incluye `category=historico` y la categoría queda marcada. **Todas** quita el filtro.
+4. **Paginar.** Con 11 atractivos caben todos en una página, porque el tamaño por defecto es 20. Para ver la paginación, abre `/atractivos?limit=4`: aparece «Página 1 de 3». Pulsa **Siguiente**: la URL cambia a `page=2` y se muestran otros 4. En la página 3 ya no aparece **Siguiente**. Una página inexistente, como `/atractivos?limit=4&page=99`, muestra «No hay atractivos en esta página» y el enlace **Ir a la primera página**.
+5. **Sin resultados.** Busca `zzz sin coincidencias`. Aparece un mensaje informativo, no un error técnico, y **Limpiar filtros** vuelve al catálogo completo.
+
+**HU-002 — Solicitar un alojamiento demo (sin iniciar sesión)**
+
+1. Pulsa **Alojamientos** en la cabecera, o abre `/alojamientos`. En «Solicita tu reserva» aparecen dos alojamientos con la etiqueta **«Demostración»**: *Hotel Crepúsculo Demo* y *Posada Cardenalito Demo*. El demo inactivo no se muestra.
+   - Si ejecutaste `make directory-load APPLY=1`, debajo aparece el «Directorio verificado» con 3 establecimientos reales: Biotel Suites, Hotel Trinitarias Suites y Lidotel Barquisimeto. Solo tienen el enlace «Sitio oficial» y **no tienen botón de reserva**.
+   - Los filtros «Tipo» y «Localidad» quedan en la URL.
+2. **Caso de error.** Pulsa **Solicitar reserva** en *Posada Cardenalito Demo* y completa:
+   - **Nombre completo:** `Visitante Prueba`;
+   - **Correo electrónico:** `visitante@example.com`;
+   - **Fecha de entrada:** una fecha futura;
+   - **Fecha de salida:** la misma fecha o una anterior;
+   - **Cantidad de personas:** `2`.
+
+   Pulsa **Enviar solicitud**. El formulario muestra «La fecha de salida debe ser posterior a la fecha de entrada.» y no se crea ninguna solicitud.
+3. **Solicitud válida.** Corrige la **Fecha de salida** para que sea posterior a la entrada y pulsa **Enviar solicitud**. La pantalla muestra **Solicitud recibida**, el **Número de referencia** (un UUID) y el **Estado** `PENDING`. Aclara que no confirma disponibilidad ni genera pagos. Anota los primeros 8 caracteres de la referencia.
+4. **Comprobar la persistencia** (opcional):
    ```bash
    docker compose exec db psql -U descubre -d descubre \
      -c "SELECT id, status, start_date, end_date, people_count FROM booking_requests ORDER BY created_at DESC LIMIT 1;"
    ```
-   El `id` coincide con la referencia mostrada y `status = PENDING`.
-5. Para el caso de error, repite con una salida igual o anterior a la entrada. El formulario muestra *"La fecha de salida debe ser posterior a la fecha de entrada."* y no se crea ninguna fila.
-6. **HU-003:** entra en `/admin/login` (enlace "Administración" del pie) con `ADMIN_EMAIL` y `ADMIN_PASSWORD`. La solicitud aparece en pendientes. **Confirmar** o **Rechazar** la mueve de estado; un segundo intento sobre la misma solicitud muestra el conflicto `409`. **Cerrar sesión** borra la cookie.
+   El `id` coincide con la referencia y `status` es `PENDING`.
+
+**HU-003 — Administrar solicitudes (requiere la cuenta de demostración)**
+
+1. **Sin sesión.** Abre `/admin/solicitudes`: redirige a `/admin/login`.
+2. **Iniciar sesión.** Completa «Correo electrónico» y «Contraseña» con la cuenta de demostración (`admin.demo@example.com` / `Demo-Local-2026`, o los valores de tu `.env`) y pulsa **Iniciar sesión**. Se abre «Solicitudes de reserva», filtrada por **Pendientes**. Con una contraseña incorrecta aparece «Correo o contraseña incorrectos.» y no se entra.
+3. **Consultar.** La solicitud de HU-002 aparece entre las pendientes, con servicio, fechas, personas y estado «Pendiente». Despliega **Contacto y observaciones** para ver el nombre y el correo. Los filtros «Estado», «Servicio», «Llegada desde» y «Llegada hasta» se aplican con **Aplicar filtros**.
+4. **Confirmar o rechazar.** Pulsa **Confirmar** o **Rechazar** en esa solicitud. Aparece el aviso «Solicitud *xxxxxxxx* confirmada.» o «… rechazada.», y la solicitud sale de pendientes.
+5. **Comprobar el estado.** En «Estado» elige **Confirmadas** (o **Rechazadas**) y pulsa **Aplicar filtros**: la solicitud aparece con su estado y ya no tiene botones, porque no admite más cambios. Si otro administrador la hubiera resuelto antes, el panel avisa de que «ya fue resuelta» (conflicto `409`).
+6. **Cerrar sesión.** Pulsa **Cerrar sesión**. Al volver a abrir `/admin/solicitudes`, redirige al login.
 
 #### 6. Pruebas automatizadas
 

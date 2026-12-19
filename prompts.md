@@ -1864,3 +1864,27 @@ acceso de LIDR-AI4Devs. No completar el Typeform.
 - **Acceso del evaluador:** el repositorio es público, así que `LIDR-AI4Devs` tiene lectura sin ser colaborador. No se cambió la visibilidad.
 - **Decisión humana:** publicar la rama sin reescribir commits. Las evidencias de Motion se publican tal como están.
 
+
+### Prompt — Requisitos del Typeform: credenciales, flujos y rama (2026-12-19)
+
+```text
+Resolver los faltantes del Typeform sin ampliar el desarrollo: ejemplo de ADMIN_EMAIL y
+ADMIN_PASSWORD solo para ejecución local, con advertencia de no usarlos en un despliegue
+público; pasos completos de HU-001, HU-002 y HU-003 para un evaluador nuevo; commit documental
+en final-project-hppy y rama finalproject-hppy en el mismo SHA, publicando solo esas dos
+referencias. Sin despliegue: solo una estimación para una demo aislada con Coolify.
+```
+
+**Uso real:**
+
+- **Análisis previo de la IA:** el Typeform pedía credenciales de prueba, flujos, enlace de despliegue y una rama con otra nomenclatura. Contra `618967f`:
+  - el acceso de administrador era reproducible, pero sin credenciales literales;
+  - HU-001 no tenía pasos de verificación;
+  - no existía una URL pública de la aplicación;
+  - `finalproject-hppy` (formulario) no coincidía con `final-project-hppy` (Lección 3).
+- **Decisión humana:**
+  - publicar credenciales ficticias solo para instalaciones locales (`admin.demo@example.com` / `Demo-Local-2026`), con la advertencia expresa de no usarlas en un despliegue;
+  - crear la rama alternativa en el mismo SHA, sin renombrar ni reescribir nada;
+  - aplazar el despliegue.
+- **Errores de la IA corregidos antes del commit:** el primer borrador de HU-001 indicaba pulsar «Limpiar filtros» tras una búsqueda con resultados, pero ese enlace solo aparece cuando no hay coincidencias. Se cambió por volver con «Atractivos». También se sustituyó un «error genérico» por el mensaje literal del login.
+- **Validación:** clon limpio del commit, credenciales del README y recorrido automatizado que sigue los pasos tal como están escritos.
