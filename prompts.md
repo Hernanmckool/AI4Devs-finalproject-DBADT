@@ -1456,21 +1456,23 @@ y el acceso de LIDR-AI4Devs.
 |---|---|---|
 | Contexto del repositorio (README, `docs/`, OpenAPI, HU, tickets) | **Sí** | El agente lo leyó al inicio de cada sesión; `openapi.yaml` y la spec son las fuentes de verdad |
 | Aprobación humana antes de cambios sensibles | **Sí** | D-E2-01 se aprobó de forma explícita (Prompt 2); el commit y el push se autorizaron en el Prompt 3 |
-| Sistema de permisos de Claude Code (modo automático) | **Sí, con efecto** | Bloqueó editar `openapi.yaml` antes de la aprobación, bloqueó la descarga no fijada de un linter con `npx` y frenó un comando con heredoc que interpretó como un posible borrado. En ningún caso se intentó saltar el bloqueo |
+| Sistema de permisos de Claude Code (modo automático) | **Sí, con efecto** | Entrega 2: bloqueó editar `openapi.yaml` antes de la aprobación, bloqueó la descarga no fijada de un linter con `npx` y frenó un comando con heredoc que interpretó como un posible borrado. Entrega Final: bloqueó un `UPDATE` de prueba sobre la base de desarrollo (§11). En ningún caso se intentó saltar el bloqueo |
+| Búsqueda y lectura web de Claude Code | **Sí (Entrega Final)** | Para comprobar las fuentes oficiales e independientes del directorio de alojamientos (SPEC-EF-04). Una página que rechazó la lectura (HTTP 403) no se usó como evidencia |
+| Subagentes de Claude Code | **Una vez, sin resultado** | En la auditoría final (§10, Prompt 11), un subagente de lectura web intentó obtener la plantilla oficial del proyecto. Todas las URL devolvieron 404 y no se usó nada de él |
 | Pruebas automatizadas como control | **Sí** | Unitarias, de integración con PostgreSQL real y E2E con comprobación en BD |
-| `AGENTS.md`/`CLAUDE.md`, skills, hooks, subagentes, OpenSpec, CI | **No** | Siguen siendo **mecanismos previstos** en `docs/ai/sdd-harness.md`; no se han instalado |
+| `AGENTS.md`/`CLAUDE.md`, skills, hooks, OpenSpec, CI | **No** | El repositorio no contiene archivos de reglas ni de agentes. Siguen siendo **mecanismos previstos** en `docs/ai/sdd-harness.md`; no se han instalado |
 | TDD estricto (RED → GREEN) | **No** | Las pruebas se escribieron **junto al código**, en la misma sesión, sin evidencia de un fallo previo por prueba. Las pruebas existentes sí detectaron problemas reales: el *timeout* del E2E en modo dev llevó a cambiar el camino de arranque documentado |
 | Revisión adversarial independiente | **No** | Pendiente; el agente que implementó no aprueba sus propios cambios. La revisión la hace el responsable |
 
-### 9.3. Prompts y workflows clave (selección)
+### 9.3. Prompts y workflows principales (5, de todo el proyecto)
 
 | # | Prompt / workflow | Por qué es clave |
 |---|---|---|
 | 1 | §1, Prompt 1 — Product Discovery | Fijó la visión, los perfiles y las funcionalidades F01–F07 que gobiernan todo lo demás |
-| 2 | §3, Prompt 1 — Modelo de datos | Definió las 15 tablas y las restricciones DC-xx que la migración de la Entrega 2 aplica tal cual |
-| 3 | §4, Prompt 1 — Contrato REST/OpenAPI | Contrato canónico; el `POST` se implementó sin cambios |
-| 4 | §8, Prompt 1 — Flujo verificable (workflow spec → código → pruebas → recorrido real → docs) | Primer código del proyecto, con criterios E2-AC trazados a HU-002 y TICKET-002 |
-| 5 | §8, Prompts 2–3 — Aprobación de D-E2-01, verificación desde cero y publicación | Muestra la secuencia que la IA propone, el humano aprueba y se verifica antes de publicar |
+| 2 | §4, Prompt 1 — Contrato REST/OpenAPI, con el modelo de datos de §3 | Contrato canónico y restricciones DC-xx. Las migraciones y los endpoints se implementaron contra ellos |
+| 3 | §8, Prompt 1 — Flujo verificable de HU-002 (spec → código → pruebas → recorrido real → docs) | Primer código del proyecto, con criterios E2-AC trazados a HU-002 y TICKET-002 |
+| 4 | §10, Prompts 5, 6 y 10 — SDD de la Entrega Final: SPEC-EF-00 a 03 aprobadas, después F3 → F8 con un commit por fase | Es el ciclo especificación → implementación → pruebas de HU-001 y HU-003. Cada fase cerró con sus pruebas y evidencias |
+| 5 | §11 — Directorio de alojamientos reales: spec aprobada, revisión de calidad e integración limpia | La IA propuso, el responsable endureció el criterio (de 7 publicables a 3) y exigió no publicar datos personales: de ahí la integración con squash |
 
 ### 9.4. Decisiones humanas comprobables
 
@@ -1835,4 +1837,30 @@ afectadas; Git limpio; commit de cierre solo si cambian archivos. Sin push, PR n
   - se deshizo la compresión;
   - se documentó que reducir el peso exige reescribir esos commits, decisión que corresponde al responsable.
 - **Verificación:** reales con `404 SERVICE_NOT_AVAILABLE`, demo con 201 `PENDING`, E2E 33 de 33 e integración 35 de 35.
+
+### Prompt — Cierre contra el checklist oficial de la Lección 3 (2026-12-19)
+
+```text
+Cerrar la entrega contra el checklist oficial: README fiel al código (ficha, arquitectura,
+stack, modelo implementado, HU y tickets, endpoints, instalación, .env.example, migraciones,
+seeds, admin de demostración, pasos de verificación, pruebas y limitaciones); prompts.md con
+herramientas, modelos, contexto, 3–5 workflows, SDD, errores de IA y decisiones humanas;
+pruebas sobre el commit definitivo; opción A (repositorio accesible, sin vídeo ni despliegue);
+seguridad del historial; publicar final-project-hppy sin reescribir commits; comprobar el
+acceso de LIDR-AI4Devs. No completar el Typeform.
+```
+
+**Uso real:**
+
+- **Verificación como evaluador nuevo:** clon limpio de `f893d54` y solo los pasos del README §1.4, con puertos y base propios:
+  - `db-up`, `db-migrate`, `db-seed` dos veces (idempotente), `admin-create` y `directory-load APPLY=1`;
+  - unitarias, integración ×3, E2E con y sin A05, typecheck, build y lint OpenAPI;
+  - recorrido en el navegador de HU-001, HU-002 y HU-003.
+- **Brechas documentales encontradas por la IA y corregidas:**
+  - el README describía el modelo de datos solo como planificado; ahora dice qué está implementado (9 tablas, migraciones `000001` a `000005`);
+  - faltaban en el README un stack con versiones y las limitaciones conocidas;
+  - los tickets seguían diciendo «8 de 15 tablas»;
+  - §9.2 no recogía las herramientas de la Entrega Final, y §9.3 solo destacaba workflows de las Entregas 1 y 2.
+- **Acceso del evaluador:** el repositorio es público, así que `LIDR-AI4Devs` tiene lectura sin ser colaborador. No se cambió la visibilidad.
+- **Decisión humana:** publicar la rama sin reescribir commits. Las evidencias de Motion se publican tal como están.
 

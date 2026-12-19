@@ -24,7 +24,7 @@ El MVP está desarrollado con **Next.js y TypeScript** para el frontend, **Go (G
 >
 > Home y Atractivos usan animaciones con Motion que respetan `prefers-reduced-motion` ([`docs/design/motion.md`](docs/design/motion.md)).
 >
-> Rama: `final-project-hppy`. **Aún no se ha publicado en GitHub ni está desplegado.** Funcionalidades, limitaciones, resultados de pruebas y guion de demostración en [`docs/delivery/final/`](docs/delivery/final/README.md). Mapa, recorridos, cuentas de turista y pagos siguen documentados pero fuera del MVP. La documentación de las Entregas 1 y 2 se conserva como base.
+> Rama: `final-project-hppy`, publicada en GitHub. **No está desplegada:** se ejecuta en local siguiendo §1.4. Funcionalidades, limitaciones, resultados de pruebas y guion de demostración en [`docs/delivery/final/`](docs/delivery/final/README.md). Mapa, recorridos, cuentas de turista y pagos siguen documentados pero fuera del MVP. La documentación de las Entregas 1 y 2 se conserva como base.
 
 ### 0.6. Documentación del proyecto
 
@@ -340,6 +340,15 @@ Resultados obtenidos en la Entrega Final en [§2.6](#26-tests) y en [`docs/deliv
 ## 2. Arquitectura del Sistema
 
 ### 2.1. Diagrama y arquitectura del sistema
+
+**Stack implementado** (versiones fijadas en `backend/go.mod`, `frontend/package.json`, `tests/e2e/package.json` y `docker-compose.yml`):
+
+| Capa | Tecnología |
+|---|---|
+| Frontend | Next.js 16.4.6 (App Router), React 19.3.1, TypeScript 5.9.3, CSS Modules y Motion 15.0.3 para las animaciones |
+| Backend | Go 1.26 (`toolchain go1.26.12`), Chi v5.5.0, pgx v5.13.0, golang-jwt v5.4.0 y bcrypt (`golang.org/x/crypto`) |
+| Base de datos | PostgreSQL 16 (`postgres:16-alpine`) en Docker Compose; migraciones SQL `000001` a `000005` y seeds idempotentes |
+| Pruebas | Go `testing`/`httptest`, integración contra PostgreSQL real y Playwright 1.65.1 (Chromium) |
 
 **Patrón general:** arquitectura cliente-servidor, con frontend y backend independientes y un backend organizado en capas **Controller → Service → Repository**.
 
@@ -723,6 +732,22 @@ Los controles de seguridad, la comparación de alternativas de autenticación y 
 
 No hay Vitest/RTL (D-EF-10), k6 ni CI.
 
+**Limitaciones conocidas (estado actual):**
+
+- **Solo local:** no hay despliegue ni URL pública.
+- **Datos ficticios:** los alojamientos con solicitud y el tour son ficticios y llevan la etiqueta «Demostración».
+- **Directorio:** los 3 alojamientos reales solo enlazan a su sitio oficial. No admiten solicitudes ni muestran precios o disponibilidad. Cada verificación dura 12 meses: pasado ese plazo, un real deja de listarse hasta que se reverifique.
+- **Tours:** la API acepta solicitudes de tour y el panel las muestra, pero no hay pantalla pública para solicitarlos. Las fechas pasadas se aceptan (A12).
+- **Sesión y login:** el JWT sigue siendo válido hasta que caduca (8 h) aunque se cierre sesión; desactivar la cuenta lo revoca. El login no limita los intentos (C5).
+- **Auditoría y búsqueda:** el log es operativo, no una auditoría persistente. La búsqueda no ignora tildes (D-EF-16).
+- **Pruebas:**
+  - no hay CI;
+  - E2E-A05 necesita una segunda instancia de Next.js con la API inaccesible (`E2E_API_DOWN_URL`);
+  - las E2E de administración necesitan Go en el `PATH`;
+  - las E2E de reservas dejan sus solicitudes en la base de desarrollo.
+
+Detalle completo en [`docs/delivery/final/README.md`](docs/delivery/final/README.md#4-limitaciones-conocidas).
+
 **Plan original de la Entrega 1:** el proyecto seguirá **TDD (RED → GREEN → REFACTOR)**, derivando pruebas de criterios de aceptación y de especificaciones funcionales aprobadas. No hay pruebas de código ejecutadas ni resultados de cobertura en esta primera entrega.
 
 | Nivel | Alcance | Herramientas previstas |
@@ -757,6 +782,15 @@ La estrategia detallada y la matriz requisito → prueba están en [`docs/archit
 ## 3. Modelo de Datos
 
 El modelo de datos planificado utilizará **PostgreSQL** e incluye **15 tablas**. El diseño responde a las funcionalidades F01–F07 y a las decisiones de negocio aprobadas.
+
+> **Implementado en el código (migraciones `000001` a `000005`):** 9 tablas.
+>
+> - 8 de las 15 del modelo: `accommodations`, `tours`, `booking_requests`, `categories`, `attractions`, `attraction_categories`, `attraction_images` y `users`.
+> - `accommodation_candidates`, nueva y fuera del modelo original: es la cola de investigación del directorio (SPEC-EF-04), y la API no la expone.
+> - `000004` y `000005` añaden a `accommodations` el modo de publicación (`listing_mode`), la marca `is_demo`, la verificación oficial y la regla de autorización de reservas (`accommodations_booking_authorized_chk`).
+>
+> Las otras 7 tablas siguen en el modelo aprobado, fuera del MVP. El diccionario completo y las restricciones implementadas están en [`docs/data/data-model.md`](docs/data/data-model.md).
+
 
 ### 3.1. Diagrama del modelo de datos
 
@@ -2085,7 +2119,7 @@ La primera entrega documenta **tres tickets representativos** (frontend, backend
 > **Estado tras la Entrega Final:**
 >
 > - TICKET-001, TICKET-002, TICKET-004, TICKET-005, TICKET-006, TICKET-007 y TICKET-008 están **implementados**.
-> - TICKET-003 es parcial a propósito: 8 de las 15 tablas, las que necesita el MVP.
+> - TICKET-003 es parcial a propósito: implementa las 8 de las 15 tablas que necesita el MVP. Además, el directorio de alojamientos (SPEC-EF-04) añade `accommodation_candidates` y nuevas columnas en `accommodations` (migraciones `000004` y `000005`).
 >
 > Detalle en [`tickets/README.md`](docs/delivery/tickets/README.md).
 
@@ -2139,6 +2173,6 @@ Los PR de desarrollo posteriores deberán incluir historia y requisitos de refer
 
 **Entrega 2:** los cambios del flujo SPEC-E2-01 están en la rama `feature/entrega-2-hppy`.
 
-**Entrega Final:** el trabajo está en la rama local `final-project-hppy`, con un commit por fase (F0/F1, F3, F4, F5, F6, F7, F2, F8). **Todavía no se ha publicado ni se ha creado un Pull Request.** La entrega se hace con la URL de la rama, una vez publicada. Su descripción deberá seguir la plantilla de `pr-process.md` y citar las pruebas de §2.6.
+**Entrega Final:** el trabajo está en la rama `final-project-hppy`, publicada en GitHub. Tiene un commit por fase (F0/F1, F3, F4, F5, F6, F7, F2, F8), seguido de la auditoría, Motion, el directorio de alojamientos y el cierre. **No se ha creado ningún Pull Request:** la entrega se hace con la URL de la rama (opción A, repositorio con acceso al código). Su descripción deberá seguir la plantilla de `pr-process.md` y citar las pruebas de §2.6.
 
 **Documentación detallada:** [plantilla de descripción de Pull Request](docs/delivery/pull-requests/pr-process.md#1-plantilla-de-descripción-de-pull-request), proceso completo en [`docs/delivery/pull-requests/pr-process.md`](docs/delivery/pull-requests/pr-process.md) y estado de PR001 en [`docs/delivery/pull-requests/PR-001.md`](docs/delivery/pull-requests/PR-001.md).
