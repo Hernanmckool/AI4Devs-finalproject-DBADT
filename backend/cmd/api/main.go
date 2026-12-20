@@ -43,7 +43,7 @@ func run() error {
 		return err
 	}
 
-	handler, err := app.NewHandler(pool, app.Options{AuthSecret: cfg.AuthSecret, Logger: slog.Default()})
+	handler, err := app.NewHandler(pool, app.Options{AuthSecret: cfg.AuthSecret, Logger: slog.Default(), LoginProxyToken: cfg.LoginProxyToken})
 	if err != nil {
 		return err
 	}

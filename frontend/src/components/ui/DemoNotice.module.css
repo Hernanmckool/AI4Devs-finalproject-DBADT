@@ -1,0 +1,12 @@
+.notice {
+  background: #fff4d6;
+  color: #4a3500;
+  border-bottom: 1px solid #e8c766;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  padding: 0.5rem 1rem;
+  text-align: center;
+}
+.notice code {
+  font-size: 0.8125rem;
+}

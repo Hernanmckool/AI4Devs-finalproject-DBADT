@@ -37,3 +37,20 @@ func TestLoad_RequiresSecretAndPort(t *testing.T) {
 		t.Fatalf("configuración válida rechazada: %v", err)
 	}
 }
+
+func TestLoad_PortFallbackAndLoginToken(t *testing.T) {
+	t.Setenv("DATABASE_URL", "postgres://x")
+	t.Setenv("AUTH_SECRET", strings.Repeat("s", 32))
+	t.Setenv("API_PORT", "")
+	t.Setenv("PORT", "3000")
+	t.Setenv("LOGIN_PROXY_TOKEN", "")
+	cfg, err := config.Load()
+	if err != nil || cfg.Port != "3000" || cfg.LoginProxyToken != "" {
+		t.Fatalf("PORT de Vercel no aceptado: %+v %v", cfg.Port, err)
+	}
+	t.Setenv("API_PORT", "8081")
+	t.Setenv("LOGIN_PROXY_TOKEN", "tok")
+	if cfg, _ := config.Load(); cfg.Port != "8081" || cfg.LoginProxyToken != "tok" {
+		t.Fatalf("API_PORT debe tener prioridad y el token leerse: %+v", cfg)
+	}
+}

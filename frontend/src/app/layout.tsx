@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import SiteFooter from "@/components/ui/SiteFooter";
 import SiteHeader from "@/components/ui/SiteHeader";
+import DemoNotice from "@/components/ui/DemoNotice";
 import "./globals.css";
 
 // D-EF-08: fuentes locales (src/fonts/README.md), sin peticiones externas.
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es" className={`${display.variable} ${body.variable}`}>
       <body>
+        <DemoNotice />
         <SiteHeader />
         <main id="contenido" tabIndex={-1}>
           {children}

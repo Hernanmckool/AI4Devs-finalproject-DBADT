@@ -16,8 +16,19 @@ async function call<T>(path: string, init: RequestInit): Promise<ApiResult<T>> {
 const json = { "Content-Type": "application/json" };
 const bearer = (token: string) => ({ Authorization: `Bearer ${token}` });
 
-export function apiLogin(email: string, password: string) {
-  return call<LoginResponse>("/auth/login", { method: "POST", headers: json, body: JSON.stringify({ email, password }) });
+/**
+ * En el despliegue público (deploy/vercel-demo) la API solo acepta el login con el
+ * token compartido LOGIN_PROXY_TOKEN y limita los fallos por la IP de cliente que se
+ * reenvía aquí. Sin la variable (instalación local) la petición es la de siempre.
+ */
+export function apiLogin(email: string, password: string, clientIp?: string) {
+  const proxyToken = process.env.LOGIN_PROXY_TOKEN?.trim();
+  const headers: Record<string, string> = { ...json };
+  if (proxyToken) {
+    headers["X-Login-Proxy-Token"] = proxyToken;
+    if (clientIp) headers["X-Login-Client-IP"] = clientIp;
+  }
+  return call<LoginResponse>("/auth/login", { method: "POST", headers, body: JSON.stringify({ email, password }) });
 }
 
 export function apiListBookings(token: string, query: URLSearchParams) {

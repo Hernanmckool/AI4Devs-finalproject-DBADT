@@ -3,6 +3,7 @@
 // Server Actions del panel (SPEC-EF-02 §3 y §5). Next.js comprueba el origen de
 // cada Server Action, y la API solo acepta el token en la cabecera: una petición
 // entre sitios no lleva credenciales.
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { apiLogin, apiResolveBooking } from "@/services/admin";
 import { endSession, getSessionToken, startSession } from "@/lib/session";
@@ -18,13 +19,17 @@ export async function loginAction(_prev: LoginState, form: FormData): Promise<Lo
   }
   let result: Awaited<ReturnType<typeof apiLogin>>;
   try {
-    result = await apiLogin(email, password);
+    // En Vercel, x-forwarded-for lo fija la plataforma con la IP real del cliente.
+    const h = await headers();
+    const clientIp = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || undefined;
+    result = await apiLogin(email, password, clientIp);
   } catch {
     return { email, error: "No pudimos conectar con el servidor. Inténtalo de nuevo en unos minutos." };
   }
   if (!result.ok) {
     if (result.status === 401) return { email, error: "Correo o contraseña incorrectos." };
     if (result.status === 400) return { email, error: "Revisa el correo y la contraseña." };
+    if (result.status === 429) return { email, error: "Demasiados intentos fallidos. Espera unos minutos antes de volver a intentarlo." };
     return { email, error: "No pudimos iniciar sesión ahora. Inténtalo de nuevo en unos minutos." };
   }
   await startSession(result.data.access_token, result.data.expires_at);

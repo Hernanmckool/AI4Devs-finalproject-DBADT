@@ -17,6 +17,8 @@ type Routes struct {
 	Auth           *AuthController
 	BookingAdmin   *BookingAdminController
 	Logger         *slog.Logger
+	// LoginGuard solo existe en el despliegue público (LOGIN_PROXY_TOKEN); nil = sin efecto.
+	LoginGuard *LoginGuard
 }
 
 // NewRouter monta las rutas implementadas (SPEC-E2-01, SPEC-EF-01 y SPEC-EF-02).
@@ -36,7 +38,7 @@ func NewRouter(rt Routes) http.Handler {
 		r.Get("/attractions", rt.Attractions.List)
 		r.Get("/categories", rt.Attractions.ListCategories)
 		r.Post("/booking-requests", rt.Bookings.Create)
-		r.Post("/auth/login", rt.Auth.Login)
+		r.Post("/auth/login", rt.LoginGuard.Wrap(rt.Auth.Login))
 
 		// HU-003: solo ADMIN activo (SPEC-EF-02 §4).
 		if rt.BookingAdmin != nil {

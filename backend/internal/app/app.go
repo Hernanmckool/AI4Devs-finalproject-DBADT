@@ -5,6 +5,7 @@ package app
 import (
 	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
@@ -18,6 +19,9 @@ import (
 type Options struct {
 	AuthSecret []byte
 	Logger     *slog.Logger
+	// LoginProxyToken activa el guardián de login del despliegue público
+	// (controllers.LoginGuard). Vacío en local: sin efecto.
+	LoginProxyToken string
 }
 
 // NewHandler falla si el secreto no cumple D-EF-15.
@@ -38,5 +42,6 @@ func NewHandler(pool *pgxpool.Pool, opt Options) (http.Handler, error) {
 		Attractions:    controllers.NewAttractionController(services.NewAttractionService(repositories.NewAttractionRepository(pool))),
 		Auth:           controllers.NewAuthController(authSvc, log),
 		Logger:         log,
+		LoginGuard:     controllers.NewLoginGuard(opt.LoginProxyToken, 10, 10*time.Minute),
 	}), nil
 }
