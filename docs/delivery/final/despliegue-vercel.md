@@ -28,7 +28,6 @@ Es una demo académica aislada. Usa solo datos de demostración y no comparte na
 | API | `AUTH_SECRET` | Nueva (`openssl rand -base64 48`), *sensitive* |
 | API y web | `LOGIN_PROXY_TOKEN` | Nueva (`openssl rand -hex 32`), *sensitive*, el mismo valor en los dos proyectos |
 | Web | `API_URL` | `https://descubre-barquisimeto-api.vercel.app` |
-| Web | `PUBLIC_DEMO_NOTICE` | `1` |
 
 El puerto lo da Vercel en `PORT`. La API lo usa cuando no hay `API_PORT`.
 
@@ -41,14 +40,13 @@ Todos se activan solo con variables nuevas. Sin ellas, la instalación local se 
 | `PORT` como alternativa a `API_PORT` | `backend/internal/config/config.go` |
 | `LoginGuard` en `POST /api/v1/auth/login` (activo con `LOGIN_PROXY_TOKEN`) | `backend/internal/controllers/login_guard.go` |
 | El login reenvía el token y la IP de `x-forwarded-for`; mensaje para el error 429 | `frontend/src/services/admin.ts`, `frontend/src/app/admin/actions.ts` |
-| Aviso «Demo académica. No escribas datos personales reales…» (con `PUBLIC_DEMO_NOTICE=1`) | `frontend/src/components/ui/DemoNotice.tsx` |
 
 `LoginGuard`:
 - Rechaza con 403 el login que no lleva el token compartido, ya sea contra la URL de la API o desde el navegador vía `/api/v1`.
 - Limita a 10 los fallos por IP en 10 minutos.
 - Ese límite vive en la memoria de cada instancia: en producción, 12 fallos seguidos no lo activaron porque Vercel reparte las peticiones entre instancias.
 
-El límite efectivo es la regla del firewall de Vercel (WAF) sobre el proyecto web:
+El límite efectivo es la regla del firewall de Vercel (WAF), publicada el 20-12-2026 solo en el proyecto web. No afecta a otros proyectos ni a la API:
 - **Regla:** «Limitar login admin».
 - **Condición:** `POST /admin/login`.
 - **Límite:** 10 peticiones por IP cada 600 s, con *fixed window* (respuesta 429).
@@ -83,7 +81,7 @@ Despliegue (CLI de Vercel; cada directorio enlazado a su proyecto): `cd backend 
 | Recorrido literal del README §1.4.5 (HU-001, HU-002, HU-003) con la cuenta de la demo | 26/26 |
 | E2E completa con `WEB_URL` pública y `DATABASE_URL` de Neon | 28 pasan, 3 fallan y 1 se omite (A05). Los 3 fallos fueron `ERR_NETWORK_IO_SUSPENDED` y `ERR_NETWORK_CHANGED`, porque el equipo entró en reposo. Al repetir `admin.spec.ts` y `design.spec.ts` con `caffeinate`: 14/14. |
 | Home y Motion | `h1` visible, 26 elementos animados y ninguno oculto tras recorrer la página |
-| Móvil (iPhone 13) en `/`, `/atractivos`, `/alojamientos` y `/admin/login` | 200, sin desbordamiento horizontal, aviso visible y sin errores de consola |
+| Móvil (iPhone 13) en `/`, `/atractivos`, `/alojamientos` y `/admin/login` | 200, sin desbordamiento horizontal y sin errores de consola |
 | Tres hoteles reales | Biotel Suites, Hotel Trinitarias Suites y Lidotel Barquisimeto, sin «Solicitar reserva» |
 | Solicitud demo | Referencia UUID y estado «Pendiente de revisión (PENDING)» |
 | Administración | Login, confirmación, filtro «Confirmadas» y cierre de sesión (la cookie desaparece) |

@@ -561,7 +561,29 @@ La estructura es la **organización planificada**: su presencia en este document
 
 ### 2.4. Infraestructura y despliegue
 
-#### Infraestructura autohospedada con Coolify
+#### Despliegue definitivo: Vercel + Neon (implementado)
+
+La demo pública está en **https://descubre-barquisimeto.vercel.app**. Detalle completo en [`docs/delivery/final/despliegue-vercel.md`](docs/delivery/final/despliegue-vercel.md).
+
+| Componente | Servicio | Detalle |
+|---|---|---|
+| Web Next.js | Proyecto Vercel `descubre-barquisimeto` (raíz `frontend/`) | Único punto de entrada. Reenvía `/api/v1/*` a la API con sus rewrites. |
+| API Go/Chi | Proyecto Vercel `descubre-barquisimeto-api` (raíz `backend/`) | Runtime Go de Vercel; el mismo `cmd/api`, que escucha en `PORT`. |
+| PostgreSQL | Neon `descubre-demo-db` (integración de Vercel, `iad1`) | Base independiente. La API usa la conexión con *pooling*; las migraciones y los seeds, la directa. |
+
+**Seguridad del despliegue:**
+- **HTTPS:** con HSTS.
+- **Cookie de sesión:** `Secure`, `HttpOnly` y `SameSite=Strict`.
+- **Secretos nuevos:** solo en variables de Vercel.
+- **Cuenta de administración:** exclusiva de la demo y fuera del repositorio.
+- **Login:**
+  - Solo se acepta desde la web, con el token compartido `LOGIN_PROXY_TOKEN`; contra la URL de la API responde 403.
+  - La regla del firewall de Vercel «Limitar login admin» permite 10 `POST /admin/login` por IP cada 10 minutos.
+- **Reservas:** los hoteles reales del directorio siguen sin admitir solicitudes.
+
+La adaptación se activa solo con variables de entorno: en local, §1.4 funciona igual. El plan con Coolify que sigue fue el diseño original y no se implementó.
+
+#### Infraestructura autohospedada con Coolify (diseño original, no implementado)
 
 La plataforma se desplegará en un servidor VPS administrado mediante **Coolify**, centralizando la ejecución del frontend, backend y base de datos en una misma infraestructura.
 
