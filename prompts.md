@@ -1923,3 +1923,23 @@ de entorno. Verificar todo contra la URL pública antes de declararlo exitoso.
   - El límite en memoria de `LoginGuard` no se activó en producción: 12 fallos dieron 12 respuestas 401, porque Vercel reparte las peticiones entre instancias. Se documentó como limitación y se añadió la regla del WAF de Vercel (10 `POST /admin/login` por IP cada 10 minutos).
   - La primera E2E contra producción tuvo 3 fallos de red porque el equipo entró en reposo. Repetidas con `caffeinate`: 14/14.
 - **Resultado:** la URL pública https://descubre-barquisimeto.vercel.app quedó verificada. Detalle en `docs/delivery/final/despliegue-vercel.md`.
+
+### Prompt — Ajustes finales del despliegue (2026-12-20)
+
+```text
+Publicar la regla «Limitar login admin» del firewall de Vercel, comprobando antes que solo
+afecta al login de Descubre Barquisimeto, y verificar que el límite funciona y que un
+administrador legítimo puede entrar. Eliminar por completo el cintillo «Demo académica» sin
+dejar huecos en la cabecera. Validar el despliegue (tres historias, navegación, móvil).
+Actualizar README y prompts.md. Publicar en final-project-hppy y finalproject-hppy en el mismo
+SHA, sin reescribir el historial. Sin tocar main, otros proyectos ni el Typeform, que ya se
+envió.
+```
+
+**Uso real:**
+
+- **Firewall:** antes de publicar se comprobó el alcance. La regla está en la configuración del proyecto `descubre-barquisimeto`, no del equipo, y solo afecta a `POST /admin/login`. `vendify`, `tbrf-cli` y la API no tienen reglas. Publicada con la aprobación del usuario. Al superar el límite responde 429; `GET` y el resto del sitio, 200.
+- **Cintillo:** se eliminaron `DemoNotice` y su CSS, y `layout.tsx` volvió a ser idéntico al de `ab39d23`. La variable `PUBLIC_DEMO_NOTICE` queda en Vercel sin efecto, porque la CLI exige otra confirmación humana para borrarla.
+- **Arquitectura:** README §2.4 documenta Vercel + Neon como el despliegue definitivo; el plan con Coolify queda como diseño original.
+- **Validación:** web y API desplegadas de nuevo desde `ca0999c`. Recorrido del README 26/26 y E2E con 32 que pasan y 1 omitida, contra la URL pública. En móvil y escritorio, sin cintillo, sin huecos y sin errores de consola.
+- **Limitación detectada:** con el bloqueo del firewall activo, la página de login muestra la respuesta «Too Many Requests» de Vercel en lugar del formulario. Se documentó; no se añadió ninguna funcionalidad para tratarla.

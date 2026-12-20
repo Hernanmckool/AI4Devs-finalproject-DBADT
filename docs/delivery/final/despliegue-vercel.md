@@ -90,6 +90,21 @@ Despliegue (CLI de Vercel; cada directorio enlazado a su proyecto): `cd backend 
 
 Los datos que crearon las pruebas se borraron al terminar: quedaron 0 solicitudes.
 
+### Validación final (20-12-2026, versión `ca0999c`, sin el cintillo de demo)
+
+La web y la API se desplegaron de nuevo desde el mismo árbol que publican las ramas académicas.
+
+| Comprobación | Resultado |
+|---|---|
+| Recorrido literal del README §1.4.5 (HU-001, HU-002, HU-003) | 26/26 |
+| E2E completa contra la URL pública | 32 pasan, 0 fallan y 1 se omite (A05) |
+| Cintillo «Demo académica» en `/`, `/atractivos`, `/alojamientos` y `/admin/login` (móvil y escritorio) | No aparece. La cabecera empieza en `top: 0`, sin hueco ni superposiciones. |
+| Móvil (iPhone 13) y escritorio | Sin desbordamiento horizontal ni errores de consola. La navegación Inicio → Atractivos → Alojamientos funciona desde la cabecera. |
+| Login legítimo | Funciona. La cookie es `Secure`, `HttpOnly` y `SameSite=Strict`. |
+| Regla del WAF «Limitar login admin» | Publicada solo en `descubre-barquisimeto`; `vendify`, `tbrf-cli` y la API no tienen reglas. Al superar el límite, `POST /admin/login` responde 429 (`x-vercel-mitigated: deny`), mientras que `GET /admin/login` y el resto del sitio siguen respondiendo 200. Pasada la ventana, el administrador vuelve a entrar. |
+
+**Limitación conocida:** mientras dura el bloqueo, la página de login no muestra el formulario con un mensaje propio, sino la respuesta «Too Many Requests» del firewall. Desaparece al terminar la ventana de 10 minutos.
+
 ## Operación y retirada
 
 - **Reinicio de datos:** borrar `booking_requests` desde `DATABASE_URL_UNPOOLED`. Para volver al estado inicial, aplicar de nuevo los seeds.
