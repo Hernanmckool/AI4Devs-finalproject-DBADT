@@ -1887,4 +1887,7 @@ referencias. Sin despliegue: solo una estimación para una demo aislada con Cool
   - crear la rama alternativa en el mismo SHA, sin renombrar ni reescribir nada;
   - aplazar el despliegue.
 - **Errores de la IA corregidos antes del commit:** el primer borrador de HU-001 indicaba pulsar «Limpiar filtros» tras una búsqueda con resultados, pero ese enlace solo aparece cuando no hay coincidencias. Se cambió por volver con «Atractivos». También se sustituyó un «error genérico» por el mensaje literal del login.
-- **Validación:** clon limpio del commit, credenciales del README y recorrido automatizado que sigue los pasos tal como están escritos.
+- **Validación:** clon limpio del commit `8442209`, `.env` con las credenciales del README y un recorrido automatizado que sigue §1.4.5 tal como está escrito.
+  - Resultado: 26 comprobaciones, todas pasan, en 3 rondas consecutivas. E2E: 32 pasan y 1 se omite (A05).
+  - El recorrido encontró una imprecisión: la pantalla muestra el estado como «Pendiente de revisión (PENDING)», no solo `PENDING`. Se citó literal en un commit posterior.
+  - Los primeros fallos del recorrido eran del propio script: leía la pantalla antes de que terminara de pintarse y comparaba textos que el CSS pone en mayúsculas. No eran del README.

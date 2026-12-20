@@ -346,7 +346,7 @@ Requisitos: pasos 1 a 4 completados, con la API y la web en marcha. Abre `http:/
    - **Cantidad de personas:** `2`.
 
    Pulsa **Enviar solicitud**. El formulario muestra «La fecha de salida debe ser posterior a la fecha de entrada.» y no se crea ninguna solicitud.
-3. **Solicitud válida.** Corrige la **Fecha de salida** para que sea posterior a la entrada y pulsa **Enviar solicitud**. La pantalla muestra **Solicitud recibida**, el **Número de referencia** (un UUID) y el **Estado** `PENDING`. Aclara que no confirma disponibilidad ni genera pagos. Anota los primeros 8 caracteres de la referencia.
+3. **Solicitud válida.** Corrige la **Fecha de salida** para que sea posterior a la entrada y pulsa **Enviar solicitud**. La pantalla muestra **Solicitud recibida**, el **Número de referencia** (un UUID) y el **Estado** «Pendiente de revisión (PENDING)». Aclara que no confirma disponibilidad ni genera pagos. Anota los primeros 8 caracteres de la referencia.
 4. **Comprobar la persistencia** (opcional):
    ```bash
    docker compose exec db psql -U descubre -d descubre \
