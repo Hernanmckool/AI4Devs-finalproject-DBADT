@@ -101,4 +101,5 @@ Datos para completar el formulario de entrega, según los campos que pida:
 - **URL de la rama:** <https://github.com/Hernanmckool/AI4Devs-finalproject-DBADT/tree/final-project-hppy>.
 - **Documento principal:** `README.md` de la rama. Esta carpeta resume la entrega.
 - **Prompts:** `prompts.md`.
+- **Demo pública:** https://descubre-barquisimeto.vercel.app. Usa Vercel (web Next.js y API Go) y Neon (PostgreSQL), con solo datos de demostración. Arquitectura, seguridad y verificación en [`despliegue-vercel.md`](despliegue-vercel.md). Las credenciales de administración de la demo se entregan en el formulario y no están en el repositorio.
 - **Evidencia de funcionamiento:** opción A, repositorio con acceso al código. El README §1.4 permite instalar y verificar las tres historias desde cero. Las capturas están en `docs/delivery/evidence/`. No hay vídeo grabado; hay un guion en [`guion-demo.md`](guion-demo.md).

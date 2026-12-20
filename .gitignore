@@ -17,3 +17,7 @@ tests/e2e/playwright-report/
 
 # Go
 backend/bin/
+
+# Vercel CLI (deploy/vercel-demo): enlace local al proyecto, sin secretos versionados
+.vercel
+.env*.local

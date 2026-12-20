@@ -24,7 +24,7 @@ El MVP está desarrollado con **Next.js y TypeScript** para el frontend, **Go (G
 >
 > Home y Atractivos usan animaciones con Motion que respetan `prefers-reduced-motion` ([`docs/design/motion.md`](docs/design/motion.md)).
 >
-> Rama: `final-project-hppy`, publicada en GitHub. **No está desplegada:** se ejecuta en local siguiendo §1.4. Funcionalidades, limitaciones, resultados de pruebas y guion de demostración en [`docs/delivery/final/`](docs/delivery/final/README.md). Mapa, recorridos, cuentas de turista y pagos siguen documentados pero fuera del MVP. La documentación de las Entregas 1 y 2 se conserva como base.
+> Rama: `final-project-hppy`, publicada en GitHub. **Demo pública:** https://descubre-barquisimeto.vercel.app (Vercel + Neon, solo datos de demostración; ver [`docs/delivery/final/despliegue-vercel.md`](docs/delivery/final/despliegue-vercel.md)). También se ejecuta en local siguiendo §1.4. Funcionalidades, limitaciones, resultados de pruebas y guion de demostración en [`docs/delivery/final/`](docs/delivery/final/README.md). Mapa, recorridos, cuentas de turista y pagos siguen documentados pero fuera del MVP. La documentación de las Entregas 1 y 2 se conserva como base.
 
 ### 0.6. Documentación del proyecto
 

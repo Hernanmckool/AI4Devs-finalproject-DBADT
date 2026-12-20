@@ -1891,3 +1891,35 @@ referencias. Sin despliegue: solo una estimación para una demo aislada con Cool
   - Resultado: 26 comprobaciones, todas pasan, en 3 rondas consecutivas. E2E: 32 pasan y 1 se omite (A05).
   - El recorrido encontró una imprecisión: la pantalla muestra el estado como «Pendiente de revisión (PENDING)», no solo `PENDING`. Se citó literal en un commit posterior.
   - Los primeros fallos del recorrido eran del propio script: leía la pantalla antes de que terminara de pintarse y comparaba textos que el CSS pone en mayúsculas. No eran del README.
+
+### Prompt — Demo pública en Vercel + Neon (2026-12-19/20)
+
+```text
+Desplegar Descubre Barquisimeto públicamente con Vercel (Next.js + backend Go/Chi como
+servicio Go) y Neon, sin VPS ni tocar otros proyectos, en la rama deploy/vercel-demo.
+Adaptación mínima, sin reescribir la arquitectura ni migrar el backend. Seguridad: datos de
+demostración, aviso de no introducir datos personales, sin reservas a hoteles reales, HTTPS y
+cookies seguras, límite de intentos de login, credenciales nuevas, secretos solo en variables
+de entorno. Verificar todo contra la URL pública antes de declararlo exitoso.
+```
+
+**Uso real:**
+
+- **Investigación de la IA:** se leyó la documentación oficial vigente de Vercel (runtime Go, Services, firewall, límites) y de Neon (variables de la integración, *pooling*).
+  - Decisión: dos proyectos Vercel en lugar de un proyecto con *Services*.
+  - Motivo: *Services* está en beta, no documenta Go y el runtime Go exige `go.mod` en la raíz del proyecto, que aquí está en `backend/`.
+- **Adaptación mínima:** se activa solo con variables nuevas, así que la instalación local no cambia.
+  - `PORT` como alternativa a `API_PORT`.
+  - `LoginGuard`: token compartido entre la web y la API, más un límite de fallos por IP.
+  - Aviso de demo.
+  - Pruebas unitarias nuevas.
+  - En local se probó con el modo desactivado y activado: E2E 32 pasan y 1 se omite en ambos casos, y el recorrido del README da 26/26.
+- **Intervención humana:**
+  - login en Vercel (flujo de dispositivo);
+  - creación del recurso Neon `descubre-demo-db`, que el modo automático bloqueó a propósito;
+  - aprobación para publicar la regla del firewall.
+- **Errores encontrados y corregidos:**
+  - Los proyectos creados por CLI no tenían *framework preset*: el primer despliegue de cada uno devolvía 404 en todas las rutas. Se fijó `framework` en `backend/vercel.json` (`go`) y en `frontend/vercel.json` (`nextjs`).
+  - El límite en memoria de `LoginGuard` no se activó en producción: 12 fallos dieron 12 respuestas 401, porque Vercel reparte las peticiones entre instancias. Se documentó como limitación y se añadió la regla del WAF de Vercel (10 `POST /admin/login` por IP cada 10 minutos).
+  - La primera E2E contra producción tuvo 3 fallos de red porque el equipo entró en reposo. Repetidas con `caffeinate`: 14/14.
+- **Resultado:** la URL pública https://descubre-barquisimeto.vercel.app quedó verificada. Detalle en `docs/delivery/final/despliegue-vercel.md`.
